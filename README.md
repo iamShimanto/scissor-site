@@ -1,8 +1,12 @@
-# Scissor — Hair Salon (local build)
+# Scissor — Hair Salon
 
 Next.js 16.4.6 + React 19.3.1 + Tailwind 4.3.3 + Framer Motion 14.14.0.
 Built from the finished Penpot design ("Scissor — Hair Salon", 31 boards,
-80 unique real photos). **Local only — never deployed, never pushed.**
+80 unique real photos). **LIVE at https://scissor.byteflyo.shop**
+(Malaysia VPS, PM2 `scissor` :3104) — repo
+https://github.com/iamShimanto/scissor-site, branch `main`.
+Deploy flow is GitHub push → `git pull` on the VPS → clean build →
+`pm2 restart scissor`. Never scp/rsync/tar live code.
 
 ## Run it
 
@@ -10,8 +14,8 @@ Built from the finished Penpot design ("Scissor — Hair Salon", 31 boards,
 cd ~/workspace/scissor-site
 npm install        # once
 npm run dev        # http://localhost:3000  (public site)
-npm test           # 24 tests (12/12 arithmetic + admin store round-trips)
-npm run build      # production build (21 routes)
+npm test           # 43 tests (arithmetic + admin store + admin auth)
+npm run build      # production build (24 routes incl. proxy + login)
 npm run start      # serves the production build on http://localhost:3000
 ```
 
@@ -25,6 +29,23 @@ npm run start      # serves the production build on http://localhost:3000
   Admins & Roles, Media, Notifications, Settings. Sidebar on desktop;
   top bar + bottom tab bar on mobile.
 - Health: `/api/health` → `{"ok":true}`.
+
+## Admin sign-in
+
+`/admin` and `/api/admin/*` are gated by a session cookie (Next 16
+`proxy.ts` + a check inside the API handlers). Sign in at
+`/admin/login` with the studio password; sign out from the sidebar
+(or the mobile More sheet).
+
+- `SCISSOR_ADMIN_PASSWORD` — the studio password (single admin).
+- `SCISSOR_ADMIN_SECRET` — HMAC secret that signs the session cookie.
+- Both live in `/var/www/scissor/.env.local` on the VPS (never in the
+  repo — `.env*` is gitignored). If either is unset, login always
+  fails: the admin can never be opened by default.
+- Session: httpOnly, SameSite=Lax, Secure on HTTPS, 7-day expiry.
+  5 bad tries from one IP → 60s lockout (429).
+- After changing the env file: `pm2 restart scissor` (the env is read
+  at process start).
 
 ## Data & persistence
 

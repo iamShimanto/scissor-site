@@ -1,6 +1,16 @@
 // Admin shell: dark sidebar (260px) + 64px topbar, shared by every
 // /admin page. The menu order matches the ADM boards exactly.
 //
+// Every link here carries prefetch={false} on purpose: the proxy cannot
+// tell a prefetch from a real navigation (Next strips the flight headers
+// before the proxy sees the request), so a prefetch that is still in
+// flight when the session dies gets redirected to /admin/login, and the
+// router's follow-up fetch for the login page comes back 404 — console
+// noise on every sign-out / expired session. With prefetch off, a click
+// is always a real navigation, and the login redirect lands cleanly.
+// Admin pages are small (local JSON store), so losing the prefetch costs
+// nothing noticeable.
+//
 // Mobile (below md): the fixed sidebar is hidden and the shell collapses
 // to the MOB-03 layout — a dark top bar ("Scissor Admin" + bell + avatar)
 // and a fixed bottom tab bar (Dashboard / Bookings / Services / More,
@@ -11,9 +21,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { signOut } from "./api";
 
 const MENU: { label: string; href: string }[] = [
   { label: "Dashboard", href: "/admin" },
@@ -62,17 +73,24 @@ function isActive(pathname: string, href: string) {
 
 export default function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [moreOpen, setMoreOpen] = useState(false);
   const title = TITLES[pathname] ?? "Dashboard Overview";
   const mobileTitle = title === "Dashboard Overview" ? "Dashboard" : title;
   const moreActive = MORE_ITEMS.some((item) => isActive(pathname, item.href));
+
+  async function handleSignOut() {
+    await signOut();
+    router.push("/admin/login");
+    router.refresh();
+  }
 
   return (
     <div className="flex min-h-screen bg-[#F7F5F0] text-[#1C1917]">
       {/* No <Toaster> here on purpose: the root layout already mounts the
           single theme-matched one. A second instance would double every toast. */}
       <aside className="fixed inset-y-0 left-0 hidden w-[260px] flex-col bg-[#2F2A26] px-4 py-5 md:flex">
-        <Link href="/admin" className="mb-8 flex items-center gap-3 px-2">
+        <Link href="/admin" prefetch={false} className="mb-8 flex items-center gap-3 px-2">
           <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#92745B] text-[20px] font-extrabold text-white">
             S
           </span>
@@ -90,6 +108,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={false}
                 aria-current={active ? "page" : undefined}
                 className={`block rounded-[9px] px-3 py-2.5 text-[14px] ${
                   active
@@ -108,13 +127,21 @@ export default function AdminShell({ children }: { children: ReactNode }) {
           <p className="mt-1 text-[12.5px] text-[#C1B3A6]">Tue–Sun · 9 am to 8 pm</p>
           <p className="mt-0.5 text-[12.5px] text-[#C1B3A6]">4.9 · 980+ reviews</p>
         </div>
+
+        <button
+          type="button"
+          onClick={() => void handleSignOut()}
+          className="mt-4 rounded-[9px] px-3 py-2.5 text-left text-[14px] font-medium text-[#C1B3A6] hover:bg-white/5 hover:text-[#F7F5F0]"
+        >
+          Sign out
+        </button>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col md:ml-[260px]">
         {/* Mobile top bar — MOB-03: dark bar, logo + "Scissor Admin",
             bell with the 3-unread badge and the "A" avatar. */}
         <header className="sticky top-0 z-20 flex h-14 items-center justify-between bg-[#2F2A26] px-4 md:hidden">
-          <Link href="/admin" className="flex items-center gap-2.5">
+          <Link href="/admin" prefetch={false} className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#92745B] text-[18px] font-extrabold text-white">
               S
             </span>
@@ -186,6 +213,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
+              prefetch={false}
               aria-current={active ? "page" : undefined}
               className={`flex flex-1 flex-col items-center gap-0.5 py-3 text-[12.5px] ${
                 active ? "font-semibold text-white" : "font-medium text-[#C1B3A6]"
@@ -235,6 +263,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                   <Link
                     key={item.href}
                     href={item.href}
+                    prefetch={false}
                     aria-current={active ? "page" : undefined}
                     onClick={() => setMoreOpen(false)}
                     className={`block rounded-[9px] px-3 py-3 text-[14px] ${
@@ -248,6 +277,13 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                 );
               })}
             </nav>
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              className="mt-2 block w-full rounded-[9px] px-3 py-3 text-left text-[14px] font-medium text-[#C1B3A6]"
+            >
+              Sign out
+            </button>
           </div>
         </div>
       ) : null}

@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { connection } from "next/server";
+import { cookies } from "next/headers";
 import { Inter } from "next/font/google";
 import AdminShell from "@/components/admin/admin-shell";
+import { hasValidSession } from "@/lib/admin-auth";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -15,6 +17,12 @@ export const instant = false;
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   await connection();
+  // Logged-out visitors only ever reach /admin/login — the proxy
+  // redirects every other /admin page to it. The sign-in page renders
+  // bare, without the sidebar/topbar shell around it.
+  if (!hasValidSession(await cookies())) {
+    return <div className={inter.className}>{children}</div>;
+  }
   return (
     <div className={inter.className}>
       <AdminShell>{children}</AdminShell>

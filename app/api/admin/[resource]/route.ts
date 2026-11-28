@@ -6,6 +6,18 @@ import {
   removeFromResource,
   type AdminResource,
 } from "@/lib/admin-store";
+import { hasValidSession } from "@/lib/admin-auth";
+
+// Belt-and-braces: the proxy already 401s logged-out /api/admin/* calls,
+// but the handlers check the session themselves too, so a proxy matcher
+// slip can never open the admin API on its own.
+function authed(req: NextRequest): boolean {
+  return hasValidSession(req.cookies);
+}
+
+function unauthorized(): NextResponse {
+  return NextResponse.json({ error: "Unauthorized — please sign in" }, { status: 401 });
+}
 
 const RESOURCES: AdminResource[] = [
   "stats",
@@ -38,6 +50,7 @@ export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ resource: string }> },
 ) {
+  if (!authed(_req)) return unauthorized();
   const { resource } = await params;
   if (resource === "all" || resource === "backup") {
     return NextResponse.json(getAdminData());
@@ -52,6 +65,7 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ resource: string }> },
 ) {
+  if (!authed(req)) return unauthorized();
   const { resource } = await params;
   if (!isResource(resource)) {
     return NextResponse.json({ error: `Unknown resource: ${resource}` }, { status: 404 });
@@ -78,6 +92,7 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ resource: string }> },
 ) {
+  if (!authed(req)) return unauthorized();
   const { resource } = await params;
   if (!isResource(resource)) {
     return NextResponse.json({ error: `Unknown resource: ${resource}` }, { status: 404 });
@@ -107,6 +122,7 @@ export async function DELETE(
   req: NextRequest,
   { params }: { params: Promise<{ resource: string }> },
 ) {
+  if (!authed(req)) return unauthorized();
   const { resource } = await params;
   if (!isResource(resource)) {
     return NextResponse.json({ error: `Unknown resource: ${resource}` }, { status: 404 });

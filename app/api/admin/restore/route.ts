@@ -1,11 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAdminData, saveAdminData } from "@/lib/admin-store";
+import { hasValidSession } from "@/lib/admin-auth";
 import { seedAdminData, type AdminData } from "@/lib/admin-data";
 
 // Restore a backup file (the JSON downloaded from GET /api/admin/backup).
 // Only known top-level keys are accepted; anything else is rejected so a
 // stray file can never corrupt the store.
+// Session-checked here too, like the [resource] handlers — the proxy is
+// the first gate, never the only one.
 export async function POST(req: NextRequest) {
+  if (!hasValidSession(req.cookies)) {
+    return NextResponse.json({ error: "Unauthorized — please sign in" }, { status: 401 });
+  }
   let body: unknown;
   try {
     body = await req.json();
@@ -28,6 +34,9 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ ok: true, restoredAt: new Date().toISOString() });
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  if (!hasValidSession(req.cookies)) {
+    return NextResponse.json({ error: "Unauthorized — please sign in" }, { status: 401 });
+  }
   return NextResponse.json(getAdminData());
 }

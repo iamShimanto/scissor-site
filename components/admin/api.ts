@@ -65,3 +65,16 @@ export async function deleteResource(
   if (ok) toast.success(successMessage);
   return ok;
 }
+
+/** Sign out of the admin: clears the session cookie. The caller
+    navigates away (useRouter) — this helper only ends the session. */
+export async function signOut(): Promise<boolean> {
+  try {
+    const res = await fetch("/api/admin/logout", { method: "POST" });
+    return res.ok;
+  } catch {
+    // Even if the call fails, the session cookie is the only thing
+    // keeping the admin open — leaving the page ends the visit either way.
+    return false;
+  }
+}
