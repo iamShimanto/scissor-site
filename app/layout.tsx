@@ -9,6 +9,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://scissor.byteflyo.shop"),
   title: "Scissor | Hair Salon in Brooklyn, Cuts and Colour",
   description:
     "Scissor Hair Studio in Brooklyn — cuts, colour and grooming for every head of hair. Twelve stylists, one open floor, transparent pricing. Tue–Sun, 9 am to 8 pm.",

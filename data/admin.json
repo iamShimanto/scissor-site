@@ -1,7 +1,7 @@
 {
   "stats": {
     "todayBookings": 18,
-    "todayRevenue": 1284,
+    "todayRevenue": 160900,
     "pendingRequests": 4,
     "rating": 4.9,
     "reviewCount": "980+"
@@ -9,31 +9,31 @@
   "weekRevenue": [
     {
       "day": "Mon",
-      "amount": 1180
+      "amount": 147850
     },
     {
       "day": "Tue",
-      "amount": 1320
+      "amount": 165400
     },
     {
       "day": "Wed",
-      "amount": 1240
+      "amount": 155350
     },
     {
       "day": "Thu",
-      "amount": 1460
+      "amount": 182950
     },
     {
       "day": "Fri",
-      "amount": 1290
+      "amount": 161650
     },
     {
       "day": "Sat",
-      "amount": 1284
+      "amount": 160900
     },
     {
       "day": "Sun",
-      "amount": 686
+      "amount": 85950
     }
   ],
   "topServices": [
@@ -57,7 +57,7 @@
       "service": "Skin fade",
       "stylist": "Marcus Reid",
       "time": "9:00 am",
-      "price": 45,
+      "price": 5650,
       "status": "Confirmed"
     },
     {
@@ -66,7 +66,7 @@
       "service": "Full colour",
       "stylist": "Priya Shah",
       "time": "9:30 am",
-      "price": 140,
+      "price": 17550,
       "status": "Confirmed"
     },
     {
@@ -75,7 +75,7 @@
       "service": "Balayage",
       "stylist": "Priya Shah",
       "time": "10:00 am",
-      "price": 220,
+      "price": 27550,
       "status": "Completed"
     },
     {
@@ -84,7 +84,7 @@
       "service": "Skin fade",
       "stylist": "Marcus Reid",
       "time": "10:30 am",
-      "price": 45,
+      "price": 5650,
       "status": "Completed"
     },
     {
@@ -93,7 +93,7 @@
       "service": "Skin fade and beard",
       "stylist": "Jonah Kim",
       "time": "11:00 am",
-      "price": 55,
+      "price": 6900,
       "status": "Confirmed"
     },
     {
@@ -102,7 +102,7 @@
       "service": "Kids cut",
       "stylist": "Ava Laurent",
       "time": "11:30 am",
-      "price": 35,
+      "price": 4400,
       "status": "Pending"
     },
     {
@@ -111,7 +111,7 @@
       "service": "Balayage",
       "stylist": "Priya Shah",
       "time": "12:00 pm",
-      "price": 220,
+      "price": 27550,
       "status": "Completed"
     },
     {
@@ -120,7 +120,7 @@
       "service": "Signature cut",
       "stylist": "Unassigned",
       "time": "12:30 pm",
-      "price": 75,
+      "price": 8150,
       "status": "Pending"
     },
     {
@@ -129,7 +129,7 @@
       "service": "Long layers",
       "stylist": "Jonah Kim",
       "time": "1:00 pm",
-      "price": 85,
+      "price": 10650,
       "status": "Confirmed"
     },
     {
@@ -138,7 +138,7 @@
       "service": "Gloss refresh",
       "stylist": "Unassigned",
       "time": "2:00 pm",
-      "price": 55,
+      "price": 6900,
       "status": "Confirmed"
     },
     {
@@ -147,7 +147,7 @@
       "service": "Signature cut",
       "stylist": "Marcus Reid",
       "time": "2:30 pm",
-      "price": 75,
+      "price": 8150,
       "status": "Completed"
     },
     {
@@ -156,7 +156,7 @@
       "service": "Long layers",
       "stylist": "Ava Laurent",
       "time": "3:00 pm",
-      "price": 85,
+      "price": 10650,
       "status": "Confirmed"
     },
     {
@@ -165,7 +165,7 @@
       "service": "Gloss refresh",
       "stylist": "Priya Shah",
       "time": "3:30 pm",
-      "price": 55,
+      "price": 6900,
       "status": "Pending"
     },
     {
@@ -174,7 +174,7 @@
       "service": "Grey blending",
       "stylist": "Jonah Kim",
       "time": "4:00 pm",
-      "price": 75,
+      "price": 9400,
       "status": "Completed"
     },
     {
@@ -183,7 +183,7 @@
       "service": "Grey blending",
       "stylist": "Ava Laurent",
       "time": "4:30 pm",
-      "price": 75,
+      "price": 9400,
       "status": "Cancelled"
     },
     {
@@ -192,7 +192,7 @@
       "service": "Kids cut",
       "stylist": "Ava Laurent",
       "time": "5:00 pm",
-      "price": 35,
+      "price": 4400,
       "status": "Pending"
     },
     {
@@ -201,7 +201,7 @@
       "service": "Skin fade and beard",
       "stylist": "Marcus Reid",
       "time": "5:30 pm",
-      "price": 55,
+      "price": 6900,
       "status": "No-show"
     },
     {
@@ -210,7 +210,7 @@
       "service": "Signature cut",
       "stylist": "Marcus Reid",
       "time": "6:00 pm",
-      "price": 75,
+      "price": 8150,
       "status": "Confirmed"
     }
   ],
@@ -260,56 +260,56 @@
     {
       "id": "s01",
       "name": "Skin fade",
-      "price": 45,
-      "durationMinutes": 45,
+      "price": 5650,
+      "durationMinutes": 40,
       "category": "Cuts"
     },
     {
       "id": "s02",
       "name": "Signature cut",
-      "price": 75,
-      "durationMinutes": 60,
+      "price": 8150,
+      "durationMinutes": 45,
       "category": "Cuts"
     },
     {
       "id": "s03",
       "name": "Long layers",
-      "price": 85,
+      "price": 10650,
       "durationMinutes": 75,
       "category": "Cuts"
     },
     {
       "id": "s04",
       "name": "Kids cut",
-      "price": 35,
+      "price": 4400,
       "durationMinutes": 30,
       "category": "Cuts"
     },
     {
       "id": "s05",
       "name": "Full colour",
-      "price": 140,
+      "price": 17550,
       "durationMinutes": 120,
       "category": "Colour"
     },
     {
       "id": "s06",
       "name": "Balayage",
-      "price": 220,
+      "price": 27550,
       "durationMinutes": 180,
       "category": "Colour"
     },
     {
       "id": "s07",
       "name": "Grey blending",
-      "price": 75,
+      "price": 9400,
       "durationMinutes": 60,
       "category": "Colour"
     },
     {
       "id": "s08",
       "name": "Gloss refresh",
-      "price": 55,
+      "price": 6900,
       "durationMinutes": 40,
       "category": "Colour"
     }
@@ -317,7 +317,7 @@
   "mostBooked": {
     "name": "Skin fade and beard",
     "minutes": 45,
-    "price": 55,
+    "price": 6900,
     "enabled": true
   },
   "stylists": [
@@ -364,7 +364,7 @@
       "name": "Daniel Okafor",
       "lastService": "Skin fade",
       "visits": 2,
-      "spend": 100,
+      "spend": 12550,
       "status": "Regular",
       "photo": "/photos/a05-daniel.jpg"
     },
@@ -430,7 +430,7 @@
       "service": "Skin fade and beard sculpt",
       "stylist": "Marcus Reid",
       "minutes": 70,
-      "priceLabel": "from $55",
+      "priceLabel": "from ৳6,900",
       "before": "/photos/a06-case1-before.jpg",
       "after": "/photos/a06-case1-after.jpg",
       "active": true
@@ -441,7 +441,7 @@
       "service": "Balayage",
       "stylist": "Priya Shah",
       "minutes": 180,
-      "priceLabel": "$220",
+      "priceLabel": "৳27,550",
       "before": "/photos/a06-case2-before.jpg",
       "after": "/photos/a06-case2-after.jpg",
       "active": true
@@ -452,7 +452,7 @@
       "service": "Long layers",
       "stylist": "Ava Laurent",
       "minutes": 75,
-      "priceLabel": "$85",
+      "priceLabel": "৳10,650",
       "before": "/photos/a06-case3-before.jpg",
       "after": "/photos/a06-case3-after.jpg",
       "active": true
@@ -463,7 +463,7 @@
       "service": "Beard sculpt",
       "stylist": "Marcus Reid",
       "minutes": 45,
-      "priceLabel": "from $55",
+      "priceLabel": "from ৳6,900",
       "before": "/photos/a06-case4-before.jpg",
       "after": "/photos/a06-case4-after.jpg",
       "active": true
@@ -616,7 +616,7 @@
   "content": {
     "heroHeadline": "The art of great hair.",
     "heroSubhead": "Cuts, colour and grooming for every head of hair. Tailored to your texture, your lifestyle and the look you actually want.",
-    "mostBookedLine": "Skin fade and beard, 45 min, from $55",
+    "mostBookedLine": "Skin fade and beard, 45 min, from ৳6,900",
     "heroPhoto": "/photos/a09-hero.jpg",
     "aboutText": "Twelve stylists, one open floor. Every visit starts with a real consultation at the mirror — we ask how you actually wear your hair before we pick up the clippers.",
     "whyReasons": [
@@ -882,7 +882,7 @@
       },
       {
         "time": "10:05",
-        "text": "Price updated — Balayage $220"
+        "text": "Price updated — Balayage ৳27,550"
       },
       {
         "time": "11:40",

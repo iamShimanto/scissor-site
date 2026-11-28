@@ -9,6 +9,10 @@
 // that the public site does not need. If a shared figure changes, change
 // it in BOTH files — that duplication is a known risk until the two
 // seeds are merged into one source.
+//
+// PRICES ARE IN BDT (Sir's decision, 28 Nov 2026): the original USD menu
+// converted at $1 = ৳125.30, rounded to the nearest ৳50 (see lib/money.ts).
+// Durations are the ORIGINAL's — Skin fade 40 min, Signature cut 45 min.
 
 export type BookingStatus =
   | "Confirmed"
@@ -158,6 +162,10 @@ export interface AdminData {
   };
 }
 
+// @ts-expect-error TS5097 — the .ts extension is required for Node's
+// type-stripping test runner; Next resolves the same path fine.
+import { taka } from "./money.ts";
+
 export function formatDuration(minutes: number): string {
   if (minutes < 60) return `${minutes} min`;
   if (minutes === 60) return "1 hr";
@@ -166,27 +174,27 @@ export function formatDuration(minutes: number): string {
 }
 
 export function money(amount: number): string {
-  return `$${amount.toLocaleString("en-US")}`;
+  return taka(amount);
 }
 
 export function seedAdminData(): AdminData {
   return {
     stats: {
       todayBookings: 18,
-      todayRevenue: 1284,
+      todayRevenue: 160900,
       pendingRequests: 4,
       rating: 4.9,
       reviewCount: "980+",
     },
-    // Mon–Sun, kept in this order on purpose: 1180+1320+1240+1460+1290+1284+686 = 8460.
+    // Mon–Sun, kept in this order on purpose: 147850+165400+155350+182950+161650+160900+85950 = 1060050.
     weekRevenue: [
-      { day: "Mon", amount: 1180 },
-      { day: "Tue", amount: 1320 },
-      { day: "Wed", amount: 1240 },
-      { day: "Thu", amount: 1460 },
-      { day: "Fri", amount: 1290 },
-      { day: "Sat", amount: 1284 },
-      { day: "Sun", amount: 686 },
+      { day: "Mon", amount: 147850 },
+      { day: "Tue", amount: 165400 },
+      { day: "Wed", amount: 155350 },
+      { day: "Thu", amount: 182950 },
+      { day: "Fri", amount: 161650 },
+      { day: "Sat", amount: 160900 },
+      { day: "Sun", amount: 85950 },
     ],
     topServices: [
       { name: "Skin fade", booked: 6 },
@@ -194,24 +202,24 @@ export function seedAdminData(): AdminData {
       { name: "Signature cut", booked: 3 },
     ],
     bookings: [
-      { id: "b01", customer: "Daniel Okafor", service: "Skin fade", stylist: "Marcus Reid", time: "9:00 am", price: 45, status: "Confirmed" },
-      { id: "b02", customer: "Mina L.", service: "Full colour", stylist: "Priya Shah", time: "9:30 am", price: 140, status: "Confirmed" },
-      { id: "b03", customer: "Sofia R.", service: "Balayage", stylist: "Priya Shah", time: "10:00 am", price: 220, status: "Completed" },
-      { id: "b04", customer: "Tom H.", service: "Skin fade", stylist: "Marcus Reid", time: "10:30 am", price: 45, status: "Completed" },
-      { id: "b05", customer: "Daniel Okafor", service: "Skin fade and beard", stylist: "Jonah Kim", time: "11:00 am", price: 55, status: "Confirmed" },
-      { id: "b06", customer: "Kwame A.", service: "Kids cut", stylist: "Ava Laurent", time: "11:30 am", price: 35, status: "Pending" },
-      { id: "b07", customer: "Leah M.", service: "Balayage", stylist: "Priya Shah", time: "12:00 pm", price: 220, status: "Completed" },
-      { id: "b08", customer: "Kwame A.", service: "Signature cut", stylist: "Unassigned", time: "12:30 pm", price: 75, status: "Pending" },
-      { id: "b09", customer: "Leah M.", service: "Long layers", stylist: "Jonah Kim", time: "1:00 pm", price: 85, status: "Confirmed" },
-      { id: "b10", customer: "Sofia R.", service: "Gloss refresh", stylist: "Unassigned", time: "2:00 pm", price: 55, status: "Confirmed" },
-      { id: "b11", customer: "Tom H.", service: "Signature cut", stylist: "Marcus Reid", time: "2:30 pm", price: 75, status: "Completed" },
-      { id: "b12", customer: "Priya K.", service: "Long layers", stylist: "Ava Laurent", time: "3:00 pm", price: 85, status: "Confirmed" },
-      { id: "b13", customer: "Mina L.", service: "Gloss refresh", stylist: "Priya Shah", time: "3:30 pm", price: 55, status: "Pending" },
-      { id: "b14", customer: "Tom H.", service: "Grey blending", stylist: "Jonah Kim", time: "4:00 pm", price: 75, status: "Completed" },
-      { id: "b15", customer: "Priya K.", service: "Grey blending", stylist: "Ava Laurent", time: "4:30 pm", price: 75, status: "Cancelled" },
-      { id: "b16", customer: "Leah M.", service: "Kids cut", stylist: "Ava Laurent", time: "5:00 pm", price: 35, status: "Pending" },
-      { id: "b17", customer: "Walk-in guest", service: "Skin fade and beard", stylist: "Marcus Reid", time: "5:30 pm", price: 55, status: "No-show" },
-      { id: "b18", customer: "Daniel Okafor", service: "Signature cut", stylist: "Marcus Reid", time: "6:00 pm", price: 75, status: "Confirmed" },
+      { id: "b01", customer: "Daniel Okafor", service: "Skin fade", stylist: "Marcus Reid", time: "9:00 am", price: 5650, status: "Confirmed" },
+      { id: "b02", customer: "Mina L.", service: "Full colour", stylist: "Priya Shah", time: "9:30 am", price: 17550, status: "Confirmed" },
+      { id: "b03", customer: "Sofia R.", service: "Balayage", stylist: "Priya Shah", time: "10:00 am", price: 27550, status: "Completed" },
+      { id: "b04", customer: "Tom H.", service: "Skin fade", stylist: "Marcus Reid", time: "10:30 am", price: 5650, status: "Completed" },
+      { id: "b05", customer: "Daniel Okafor", service: "Skin fade and beard", stylist: "Jonah Kim", time: "11:00 am", price: 6900, status: "Confirmed" },
+      { id: "b06", customer: "Kwame A.", service: "Kids cut", stylist: "Ava Laurent", time: "11:30 am", price: 4400, status: "Pending" },
+      { id: "b07", customer: "Leah M.", service: "Balayage", stylist: "Priya Shah", time: "12:00 pm", price: 27550, status: "Completed" },
+      { id: "b08", customer: "Kwame A.", service: "Signature cut", stylist: "Unassigned", time: "12:30 pm", price: 8150, status: "Pending" },
+      { id: "b09", customer: "Leah M.", service: "Long layers", stylist: "Jonah Kim", time: "1:00 pm", price: 10650, status: "Confirmed" },
+      { id: "b10", customer: "Sofia R.", service: "Gloss refresh", stylist: "Unassigned", time: "2:00 pm", price: 6900, status: "Confirmed" },
+      { id: "b11", customer: "Tom H.", service: "Signature cut", stylist: "Marcus Reid", time: "2:30 pm", price: 8150, status: "Completed" },
+      { id: "b12", customer: "Priya K.", service: "Long layers", stylist: "Ava Laurent", time: "3:00 pm", price: 10650, status: "Confirmed" },
+      { id: "b13", customer: "Mina L.", service: "Gloss refresh", stylist: "Priya Shah", time: "3:30 pm", price: 6900, status: "Pending" },
+      { id: "b14", customer: "Tom H.", service: "Grey blending", stylist: "Jonah Kim", time: "4:00 pm", price: 9400, status: "Completed" },
+      { id: "b15", customer: "Priya K.", service: "Grey blending", stylist: "Ava Laurent", time: "4:30 pm", price: 9400, status: "Cancelled" },
+      { id: "b16", customer: "Leah M.", service: "Kids cut", stylist: "Ava Laurent", time: "5:00 pm", price: 4400, status: "Pending" },
+      { id: "b17", customer: "Walk-in guest", service: "Skin fade and beard", stylist: "Marcus Reid", time: "5:30 pm", price: 6900, status: "No-show" },
+      { id: "b18", customer: "Daniel Okafor", service: "Signature cut", stylist: "Marcus Reid", time: "6:00 pm", price: 8150, status: "Confirmed" },
     ],
     weekSchedule: [
       { day: "Mon", time: "", name: "Closed" },
@@ -224,16 +232,16 @@ export function seedAdminData(): AdminData {
       { day: "Sun", time: "3:30", name: "Mina" },
     ],
     services: [
-      { id: "s01", name: "Skin fade", price: 45, durationMinutes: 45, category: "Cuts" },
-      { id: "s02", name: "Signature cut", price: 75, durationMinutes: 60, category: "Cuts" },
-      { id: "s03", name: "Long layers", price: 85, durationMinutes: 75, category: "Cuts" },
-      { id: "s04", name: "Kids cut", price: 35, durationMinutes: 30, category: "Cuts" },
-      { id: "s05", name: "Full colour", price: 140, durationMinutes: 120, category: "Colour" },
-      { id: "s06", name: "Balayage", price: 220, durationMinutes: 180, category: "Colour" },
-      { id: "s07", name: "Grey blending", price: 75, durationMinutes: 60, category: "Colour" },
-      { id: "s08", name: "Gloss refresh", price: 55, durationMinutes: 40, category: "Colour" },
+      { id: "s01", name: "Skin fade", price: 5650, durationMinutes: 40, category: "Cuts" },
+      { id: "s02", name: "Signature cut", price: 8150, durationMinutes: 45, category: "Cuts" },
+      { id: "s03", name: "Long layers", price: 10650, durationMinutes: 75, category: "Cuts" },
+      { id: "s04", name: "Kids cut", price: 4400, durationMinutes: 30, category: "Cuts" },
+      { id: "s05", name: "Full colour", price: 17550, durationMinutes: 120, category: "Colour" },
+      { id: "s06", name: "Balayage", price: 27550, durationMinutes: 180, category: "Colour" },
+      { id: "s07", name: "Grey blending", price: 9400, durationMinutes: 60, category: "Colour" },
+      { id: "s08", name: "Gloss refresh", price: 6900, durationMinutes: 40, category: "Colour" },
     ],
-    mostBooked: { name: "Skin fade and beard", minutes: 45, price: 55, enabled: true },
+    mostBooked: { name: "Skin fade and beard", minutes: 45, price: 6900, enabled: true },
     stylists: [
       { id: "st1", name: "Marcus Reid", role: "Senior barber", specialty: "Skin fades and beard sculpts", rating: 4.9, todayBookings: 5, photo: "/photos/a04-marcus.jpg" },
       { id: "st2", name: "Priya Shah", role: "Senior stylist", specialty: "Long layers and blow dries", rating: 4.9, todayBookings: 4, photo: "/photos/a04-priya.jpg" },
@@ -241,7 +249,7 @@ export function seedAdminData(): AdminData {
       { id: "st4", name: "Jonah Kim", role: "Barber and stylist", specialty: "Textured crops and curls", rating: 4.9, todayBookings: 3, photo: "/photos/a04-jonah.jpg" },
     ],
     customers: [
-      { id: "c1", name: "Daniel Okafor", lastService: "Skin fade", visits: 2, spend: 100, status: "Regular", photo: "/photos/a05-daniel.jpg" },
+      { id: "c1", name: "Daniel Okafor", lastService: "Skin fade", visits: 2, spend: 12550, status: "Regular", photo: "/photos/a05-daniel.jpg" },
       { id: "c2", name: "Sofia R.", lastService: "Balayage", visits: 1, spend: null, status: "Regular", photo: null },
       { id: "c3", name: "Priya K.", lastService: "Grey blending", visits: 1, spend: null, status: "New", photo: null },
       { id: "c4", name: "Kwame A.", lastService: "Kids cut", visits: 1, spend: null, status: "Regular", photo: null },
@@ -250,10 +258,10 @@ export function seedAdminData(): AdminData {
       { id: "c7", name: "Mina L.", lastService: "Gloss refresh", visits: 1, spend: null, status: "New", photo: null },
     ],
     transformations: [
-      { id: "t1", title: "From overgrown to sharp", service: "Skin fade and beard sculpt", stylist: "Marcus Reid", minutes: 70, priceLabel: "from $55", before: "/photos/a06-case1-before.jpg", after: "/photos/a06-case1-after.jpg", active: true },
-      { id: "t2", title: "Brunette to soft blonde", service: "Balayage", stylist: "Priya Shah", minutes: 180, priceLabel: "$220", before: "/photos/a06-case2-before.jpg", after: "/photos/a06-case2-after.jpg", active: true },
-      { id: "t3", title: "Curls, defined", service: "Long layers", stylist: "Ava Laurent", minutes: 75, priceLabel: "$85", before: "/photos/a06-case3-before.jpg", after: "/photos/a06-case3-after.jpg", active: true },
-      { id: "t4", title: "Beard sculpt, sharp", service: "Beard sculpt", stylist: "Marcus Reid", minutes: 45, priceLabel: "from $55", before: "/photos/a06-case4-before.jpg", after: "/photos/a06-case4-after.jpg", active: true },
+      { id: "t1", title: "From overgrown to sharp", service: "Skin fade and beard sculpt", stylist: "Marcus Reid", minutes: 70, priceLabel: "from ৳6,900", before: "/photos/a06-case1-before.jpg", after: "/photos/a06-case1-after.jpg", active: true },
+      { id: "t2", title: "Brunette to soft blonde", service: "Balayage", stylist: "Priya Shah", minutes: 180, priceLabel: "৳27,550", before: "/photos/a06-case2-before.jpg", after: "/photos/a06-case2-after.jpg", active: true },
+      { id: "t3", title: "Curls, defined", service: "Long layers", stylist: "Ava Laurent", minutes: 75, priceLabel: "৳10,650", before: "/photos/a06-case3-before.jpg", after: "/photos/a06-case3-after.jpg", active: true },
+      { id: "t4", title: "Beard sculpt, sharp", service: "Beard sculpt", stylist: "Marcus Reid", minutes: 45, priceLabel: "from ৳6,900", before: "/photos/a06-case4-before.jpg", after: "/photos/a06-case4-after.jpg", active: true },
     ],
     lookbook: [
       { id: "l01", title: "Grey blending", category: "Fades", photo: "/photos/a07-01.jpg" },
@@ -283,7 +291,7 @@ export function seedAdminData(): AdminData {
     content: {
       heroHeadline: "The art of great hair.",
       heroSubhead: "Cuts, colour and grooming for every head of hair. Tailored to your texture, your lifestyle and the look you actually want.",
-      mostBookedLine: "Skin fade and beard, 45 min, from $55",
+      mostBookedLine: "Skin fade and beard, 45 min, from ৳6,900",
       heroPhoto: "/photos/a09-hero.jpg",
       aboutText: "Twelve stylists, one open floor. Every visit starts with a real consultation at the mirror — we ask how you actually wear your hair before we pick up the clippers.",
       whyReasons: [
@@ -379,7 +387,7 @@ export function seedAdminData(): AdminData {
       activityLog: [
         { time: "01:00", text: "Backup completed" },
         { time: "09:12", text: "Daniel Okafor booking confirmed" },
-        { time: "10:05", text: "Price updated — Balayage $220" },
+        { time: "10:05", text: "Price updated — Balayage ৳27,550" },
         { time: "11:40", text: "New review from Sofia R." },
         { time: "13:20", text: "Offer WELCOME10 created" },
       ],

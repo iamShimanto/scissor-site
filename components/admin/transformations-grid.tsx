@@ -33,7 +33,7 @@ export default function TransformationsGrid({ data }: { data: AdminData }) {
         service,
         stylist,
         minutes: 60,
-        priceLabel: "from $55",
+        priceLabel: "from ৳6,900",
         before: "/photos/a06-upload-before.jpg",
         after: "/photos/a06-upload-after.jpg",
         active: publish,

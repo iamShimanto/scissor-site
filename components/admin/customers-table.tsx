@@ -1,5 +1,5 @@
 // ADM-05 · Customers — the 7 reviewers as customers, with the Daniel
-// detail panel showing the working: Skin fade $45 + beard combo $55 = $100.
+// detail panel showing the working: Skin fade ৳5,650 + beard combo ৳6,900 = ৳12,550.
 // Spend is shown only where it is known; other totals stay "—".
 
 "use client";
@@ -85,9 +85,9 @@ export default function CustomersTable({ data }: { data: AdminData }) {
             <h3 className="text-[16px] font-semibold">{selected.name}</h3>
             {selected.id === "c1" ? (
               <>
-                <p className="mt-1 text-[14px]">Skin fade — $45</p>
-                <p className="text-[14px]">Skin fade and beard — $55</p>
-                <p className="mt-1 text-[14px] font-semibold text-[#92745B]">Total $100 = $45 + $55</p>
+                <p className="mt-1 text-[14px]">Skin fade — ৳5,650</p>
+                <p className="text-[14px]">Skin fade and beard — ৳6,900</p>
+                <p className="mt-1 text-[14px] font-semibold text-[#92745B]">Total ৳12,550 = ৳5,650 + ৳6,900</p>
               </>
             ) : (
               <>

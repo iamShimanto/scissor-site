@@ -2,6 +2,11 @@
 // Every figure is copied from ~/workspace/scissor-penpot/FULL-PLAN.md —
 // never re-typed from memory. If a number changes, change it here and the
 // whole public site (and the arithmetic test) follows.
+//
+// PRICES ARE IN BDT (Sir's decision, 28 Nov 2026): the original USD menu
+// converted at $1 = ৳125.30, rounded to the nearest ৳50 (see lib/money.ts).
+// Durations are the ORIGINAL's, not the board's — Skin fade is 40 min and
+// Signature cut 45 min.
 
 export const business = {
   name: "Scissor",
@@ -30,29 +35,29 @@ export type Service = {
 };
 
 export const cuts: Service[] = [
-  { name: "Skin fade", price: 45, duration: "45 min" },
-  { name: "Signature cut", price: 75, duration: "60 min" },
-  { name: "Long layers", price: 85, duration: "75 min" },
-  { name: "Kids cut", price: 35, duration: "30 min" },
+  { name: "Skin fade", price: 5650, duration: "40 min" },
+  { name: "Signature cut", price: 8150, duration: "45 min" },
+  { name: "Long layers", price: 10650, duration: "75 min" },
+  { name: "Kids cut", price: 4400, duration: "30 min" },
 ];
 
 export const colour: Service[] = [
-  { name: "Full colour", price: 140, duration: "2 hrs" },
-  { name: "Balayage", price: 220, duration: "3 hrs" },
-  { name: "Grey blending", price: 75, duration: "1 hr" },
-  { name: "Gloss refresh", price: 55, duration: "40 min" },
+  { name: "Full colour", price: 17550, duration: "2 hrs" },
+  { name: "Balayage", price: 27550, duration: "3 hrs" },
+  { name: "Grey blending", price: 9400, duration: "1 hr" },
+  { name: "Gloss refresh", price: 6900, duration: "40 min" },
 ];
 
-export const cutsSubtotal = cuts.reduce((sum, s) => sum + s.price, 0); // 240
-export const colourSubtotal = colour.reduce((sum, s) => sum + s.price, 0); // 490
-export const allServicesSubtotal = cutsSubtotal + colourSubtotal; // 730
+export const cutsSubtotal = cuts.reduce((sum, s) => sum + s.price, 0); // 28850
+export const colourSubtotal = colour.reduce((sum, s) => sum + s.price, 0); // 61400
+export const allServicesSubtotal = cutsSubtotal + colourSubtotal; // 90250
 
-// Combo price — NOT the $45 skin-fade-alone price. Keep both.
+// Combo price — NOT the ৳5,650 skin-fade-alone price. Keep both.
 export const mostBooked = {
   name: "Skin fade and beard",
   duration: "45 min",
-  priceFrom: 55,
-  line: "Skin fade and beard, 45 min, from $55",
+  priceFrom: 6900,
+  line: "Skin fade and beard, 45 min, from ৳6,900",
 };
 
 export const serviceMarquee = [
@@ -256,7 +261,7 @@ export const transformationCases: TransformationCase[] = [
     service: "Balayage",
     time: "3 hrs in the chair",
     stylist: "Priya",
-    price: "from $220",
+    price: "from ৳27,550",
     before: "a06-case2-before",
     after: "a06-case2-after",
   },
@@ -268,7 +273,7 @@ export const transformationCases: TransformationCase[] = [
     service: "Skin fade and beard sculpt",
     time: "70 min in the chair",
     stylist: "Marcus",
-    price: "from $55",
+    price: "from ৳6,900",
     before: "p06-before",
     after: "p06-after",
   },
@@ -280,7 +285,7 @@ export const transformationCases: TransformationCase[] = [
     service: "Grey blending",
     time: "1 hr in the chair",
     stylist: "Priya",
-    price: "from $75",
+    price: "from ৳9,400",
     before: "p01-before",
     after: "a07-01",
   },
@@ -346,14 +351,14 @@ export const todayBookings = {
   total: 18,
 };
 
-export const weekRevenue = [1180, 1320, 1240, 1460, 1290, 1284, 686];
-export const weekRevenueTotal = weekRevenue.reduce((sum, d) => sum + d, 0); // 8460
-export const todayRevenue = 1284;
+export const weekRevenue = [147850, 165400, 155350, 182950, 161650, 160900, 85950];
+export const weekRevenueTotal = weekRevenue.reduce((sum, d) => sum + d, 0); // 1060050
+export const todayRevenue = 160900;
 export const pendingRequests = 4;
 
 export const stylistToday = { Marcus: 5, Priya: 4, Ava: 4, Jonah: 3 };
 export const stylistTodayTotal = Object.values(stylistToday).reduce((sum, n) => sum + n, 0); // 16
 
-export const danielSpend = { skinFade: 45, beardCombo: 55, total: 100 };
+export const danielSpend = { skinFade: 5650, beardCombo: 6900, total: 12550 };
 
 export const boardCount = { designSystem: 1, public: 12, admin: 15, mobile: 3, total: 31 };

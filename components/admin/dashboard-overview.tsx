@@ -59,7 +59,7 @@ export default function DashboardOverview({ data }: { data: AdminData }) {
           <div className="flex items-end justify-between gap-1 pt-2 md:gap-3">
             {weekRevenue.map((d) => (
               <div key={d.day} className="flex flex-1 flex-col items-center gap-2">
-                <span className="text-[10px] font-medium text-[#78716C] md:text-[12px]">${d.amount}</span>
+                <span className="text-[10px] font-medium text-[#78716C] md:text-[12px]">{money(d.amount)}</span>
                 <div
                   className="w-full max-w-[52px] rounded-t-[6px] bg-[#92745B]"
                   style={{ height: `${Math.round((d.amount / maxDay) * 130)}px` }}

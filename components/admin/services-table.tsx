@@ -49,7 +49,7 @@ export default function ServicesTable({ data }: { data: AdminData }) {
     const price = Number(draft.price);
     const minutes = Number(draft.durationMinutes);
     if (!draft.name.trim() || !(price > 0) || !(minutes > 0)) {
-      toast.error("Give the service a name, a price above $0 and a duration");
+      toast.error("Give the service a name, a price above ৳0 and a duration");
       return;
     }
     const next = services.map((s) =>
@@ -57,7 +57,7 @@ export default function ServicesTable({ data }: { data: AdminData }) {
         ? { ...s, name: draft.name.trim(), price, durationMinutes: minutes, category: draft.category }
         : s,
     );
-    const ok = await patchResource("services", { services: next }, `${draft.name.trim()} saved`, `Price updated — ${draft.name.trim()} $${price}`);
+    const ok = await patchResource("services", { services: next }, `${draft.name.trim()} saved`, `Price updated — ${draft.name.trim()} ৳${price}`);
     if (ok) {
       setEditing(null);
       router.refresh();
@@ -68,14 +68,14 @@ export default function ServicesTable({ data }: { data: AdminData }) {
     const price = Number(draft.price);
     const minutes = Number(draft.durationMinutes);
     if (!draft.name.trim() || !(price > 0) || !(minutes > 0)) {
-      toast.error("Give the service a name, a price above $0 and a duration");
+      toast.error("Give the service a name, a price above ৳0 and a duration");
       return;
     }
     const ok = await addResource(
       "services",
       { name: draft.name.trim(), price, durationMinutes: minutes, category: draft.category },
       `${draft.name.trim()} added`,
-      `Service added — ${draft.name.trim()} $${price}`,
+      `Service added — ${draft.name.trim()} ৳${price}`,
     );
     if (ok) {
       setDraft(emptyDraft);
@@ -132,7 +132,7 @@ export default function ServicesTable({ data }: { data: AdminData }) {
           <h2 className="mb-4 text-[15px] font-semibold">{editing ? `Edit — ${editing.name}` : "Add a service"}</h2>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
             <input className={inputClass} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Service name" aria-label="Service name" />
-            <input className={inputClass} type="number" min={1} value={draft.price} onChange={(e) => setDraft({ ...draft, price: e.target.value })} placeholder="Price ($)" aria-label="Price in dollars" />
+            <input className={inputClass} type="number" min={1} value={draft.price} onChange={(e) => setDraft({ ...draft, price: e.target.value })} placeholder="Price (৳)" aria-label="Price in taka" />
             <input className={inputClass} type="number" min={1} value={draft.durationMinutes} onChange={(e) => setDraft({ ...draft, durationMinutes: e.target.value })} placeholder="Duration (min)" aria-label="Duration in minutes" />
             <select className={inputClass} value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value as Service["category"] })} aria-label="Category">
               {CATEGORIES.map((c) => (
@@ -190,18 +190,18 @@ export default function ServicesTable({ data }: { data: AdminData }) {
           </p>
           <div className="mt-4 flex items-center gap-3">
             <Toggle on={mostBooked.enabled} onChange={toggleMostBooked} label="Most-booked combo" />
-            <span className="text-[13px] text-[#78716C]">Toggle ON for the combo — not the $45 skin fade alone</span>
+            <span className="text-[13px] text-[#78716C]">Toggle ON for the combo — not the ৳5,650 skin fade alone</span>
           </div>
         </Card>
         <Card>
           <h2 className="mb-3 text-[15px] font-semibold">Subtotals</h2>
-          <p className="text-[14px]">Cuts {m(cuts)} = 45 + 75 + 85 + 35</p>
-          <p className="mt-1 text-[14px]">Colour {m(colour)} = 140 + 220 + 75 + 55</p>
+          <p className="text-[14px]">Cuts {m(cuts)} = 5,650 + 8,150 + 10,650 + 4,400</p>
+          <p className="mt-1 text-[14px]">Colour {m(colour)} = 17,550 + 27,550 + 9,400 + 6,900</p>
           <p className="mt-1 text-[14px] font-semibold text-[#92745B]">All 8 services {m(cuts + colour)}</p>
         </Card>
       </div>
 
-      <p className="text-[13px] text-[#78716C]">Combo $55 is not the $45 skin-fade-alone price — keep both.</p>
+      <p className="text-[13px] text-[#78716C]">Combo ৳6,900 is not the ৳5,650 skin-fade-alone price — keep both.</p>
       <SampleNote />
     </div>
   );

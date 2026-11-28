@@ -25,13 +25,13 @@ afterEach(() => {
 });
 
 describe("seed sums (FULL-PLAN.md arithmetic)", () => {
-  test("week revenue Mon–Sun sums to $8,460", () => {
+  test("week revenue Mon–Sun sums to ৳10,60,050", () => {
     const data = seedAdminData();
     const total = data.weekRevenue.reduce((sum, d) => sum + d.amount, 0);
-    assert.equal(total, 8460);
+    assert.equal(total, 1060050);
     assert.deepEqual(
       data.weekRevenue.map((d) => d.amount),
-      [1180, 1320, 1240, 1460, 1290, 1284, 686],
+      [147850, 165400, 155350, 182950, 161650, 160900, 85950],
     );
   });
 
@@ -46,24 +46,24 @@ describe("seed sums (FULL-PLAN.md arithmetic)", () => {
     assert.equal(count("No-show"), 1);
   });
 
-  test("Daniel Okafor spend is $100 = $45 + $55", () => {
+  test("Daniel Okafor spend is ৳12,550 = ৳5,650 + ৳6,900", () => {
     const data = seedAdminData();
     const daniel = data.customers.find((c) => c.name === "Daniel Okafor");
     assert.ok(daniel);
-    assert.equal(daniel.spend, 100);
-    assert.equal(45 + 55, daniel.spend);
+    assert.equal(daniel.spend, 12550);
+    assert.equal(5650 + 6900, daniel.spend);
     assert.equal(daniel.visits, 2);
   });
 
-  test("stylist leaderboard is 5+4+4+3 = 16 of 18, services subtotal $730", () => {
+  test("stylist leaderboard is 5+4+4+3 = 16 of 18, services subtotal ৳90,250", () => {
     const data = seedAdminData();
     const leader = data.stylists.reduce((sum, s) => sum + s.todayBookings, 0);
     assert.equal(leader, 16);
     const cuts = data.services.filter((s) => s.category === "Cuts").reduce((n, s) => n + s.price, 0);
     const colour = data.services.filter((s) => s.category === "Colour").reduce((n, s) => n + s.price, 0);
-    assert.equal(cuts, 240);
-    assert.equal(colour, 490);
-    assert.equal(cuts + colour, 730);
+    assert.equal(cuts, 28850);
+    assert.equal(colour, 61400);
+    assert.equal(cuts + colour, 90250);
     assert.equal(data.lookbook.length, 14);
     assert.equal(data.reviews.length, 7);
     assert.equal(data.content.faqs.length, 6);
@@ -92,22 +92,22 @@ describe("JSON store persistence", () => {
     const before = getAdminData();
     const balayage = before.services.find((s) => s.name === "Balayage");
     assert.ok(balayage);
-    assert.equal(balayage.price, 220);
+    assert.equal(balayage.price, 27550);
 
     const next = before.services.map((s) =>
-      s.id === balayage.id ? { ...s, price: 230 } : s,
+      s.id === balayage.id ? { ...s, price: 28000 } : s,
     );
     patchResource("services", { services: next }, "test price change");
 
     const after = getAdminData();
-    assert.equal(after.services.find((s) => s.name === "Balayage")?.price, 230);
+    assert.equal(after.services.find((s) => s.name === "Balayage")?.price, 28000);
 
     // Put it back so the store is clean for the next test.
     const restored = after.services.map((s) =>
-      s.id === balayage.id ? { ...s, price: 220 } : s,
+      s.id === balayage.id ? { ...s, price: 27550 } : s,
     );
     patchResource("services", { services: restored });
-    assert.equal(getAdminData().services.find((s) => s.name === "Balayage")?.price, 220);
+    assert.equal(getAdminData().services.find((s) => s.name === "Balayage")?.price, 27550);
   });
 
   test("add + remove round-trips through the file", () => {
