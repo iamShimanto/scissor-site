@@ -2,90 +2,116 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
-import Link from "next/link";
-import { useState } from "react";
-import {
-  allServicesSubtotal,
-  colour,
-  colourSubtotal,
-  cuts,
-  cutsSubtotal,
-  mostBooked,
-} from "@/lib/data";
-import type { Service } from "@/lib/data";
+import { useEffect, useState } from "react";
+import { serviceCategoryMeta, type Service } from "@/lib/data";
+import { taka } from "@/lib/money";
+import type { SiteData } from "@/lib/site-data";
 import { photo } from "@/lib/photos";
 import { Eyebrow, Reveal } from "./motion/reveal";
 import { ScrubHeading } from "./motion/scrub-heading";
 
-// Service Menu (PUB-04): Cuts and Colour side by side so all 8 prices
-// are visible at once, with subtotals and the $730 all-services strip.
-// The combo note keeps both figures — $45 skin fade alone, $55 combo.
-// Each card is its own accordion (ANIMATION-TIMINGS.md §8): the header
-// toggles it, 0.45s height + opacity, ease-out, single-open across the
-// two cards. Cuts starts open and Colour starts collapsed — the
-// original's default — so the full menu is one tap away, never both open.
-function PriceRow({ name, price, duration }: { name: string; price: number; duration: string }) {
+// Service Menu (research §1.03, id #services): four categories in a
+// single-open accordion, Cuts open by default.
+//
+// Collapsed state, exactly as the original: a 1240×156 px header row
+// ONLY — small number at the left, the category name in large tan type,
+// tag pills as small cream pills, and a 56×56 dark toggle square at the
+// right. No cover photo, no summary text, no prices, no subtotal.
+//
+// Open state: the same header row, then the cover photo on the left
+// (502×440) and on the right the category intro, one row per service
+// (name left, "from ৳X" right-aligned, duration smaller muted under the
+// price, description under the name), hairline dividers, and a dark
+// "Book this service →" button at the bottom (tel:). 0.45 s, ease-out.
+//
+// Deep link: ?open-service=s1..s4. Clicking a category sets the param;
+// clicking Cuts (the default) clears it.
+type CategoryKey = "cuts" | "colour" | "grooming" | "care";
+
+const CATEGORY_ORDER: { key: CategoryKey; id: string; title: string; index: string }[] = [
+  { key: "cuts", id: "s1", title: "Cuts", index: "01" },
+  { key: "colour", id: "s2", title: "Colour", index: "02" },
+  { key: "grooming", id: "s3", title: "Grooming", index: "03" },
+  { key: "care", id: "s4", title: "Care", index: "04" },
+];
+
+const PARAM_TO_KEY: Record<string, CategoryKey> = {
+  s1: "cuts",
+  s2: "colour",
+  s3: "grooming",
+  s4: "care",
+};
+
+function PriceRow({ name, price, duration, description }: Service) {
   return (
-    <li className="py-4">
-      <div className="flex items-baseline gap-3">
-        <span className="text-[17px] font-semibold text-[#1C1917]">{name}</span>
-        <span className="flex-1 border-b border-dotted border-[#C1B3A6]" aria-hidden="true" />
-        <span className="text-[17px] font-bold text-[#1C1917]">${price}</span>
+    <li className="py-5">
+      <div className="flex items-start justify-between gap-6">
+        <div>
+          <p className="text-[17px] font-semibold text-[#1C1917]">{name}</p>
+          {description && (
+            <p className="mt-1 max-w-[420px] text-[14px] leading-relaxed text-[#78716C]">
+              {description}
+            </p>
+          )}
+        </div>
+        <div className="shrink-0 text-right">
+          <p className="text-[17px] font-bold text-[#1C1917]">from {taka(price)}</p>
+          <p className="mt-0.5 text-[13px] text-[#78716C]">{duration}</p>
+        </div>
       </div>
-      <p className="mt-0.5 text-[13px] text-[#78716C]">{duration}</p>
     </li>
   );
 }
 
-// A collapsed card never renders blank: it shows a cover photo, the
-// category chips (the original's own words — Fades / Crops / Long layers,
-// Balayage / Gloss / Grey blending) and a summary line, with the photo
-// growing to fill whatever height the grid gives the card. The open card
-// shows the full price rows + Book button instead.
-function ServiceCard({
-  title,
-  openHint,
+function ServiceCategory({
+  entry,
   services,
-  subtotalLabel,
-  subtotal,
-  bookLabel,
-  preview,
   open,
   onToggle,
 }: {
-  title: string;
-  openHint: string;
+  entry: (typeof CATEGORY_ORDER)[number];
   services: Service[];
-  subtotalLabel: string;
-  subtotal: number;
-  bookLabel: string;
-  preview: { photo: string; chips: string[] };
   open: boolean;
   onToggle: () => void;
 }) {
-  const cheapest = Math.min(...services.map((s) => s.price));
+  const meta = serviceCategoryMeta[entry.title] ?? { chips: [], photo: "cov-cuts.webp", intro: "" };
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-[28px] border border-[#E7E0D6] bg-white">
+    <div className="border-b border-[#E7E0D6]">
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-4 p-7 pb-0 text-left md:p-9 md:pb-0"
+        aria-label="Show or hide service details"
+        className="flex h-[156px] w-full items-center gap-6 text-left md:gap-10"
       >
-        <span>
-          <span className="block text-3xl font-bold text-[#1C1917]">{title}</span>
-          <span className="mt-1 block text-sm text-[#A8A29E]">
-            {open ? openHint : "Collapsed — tap to expand"}
+        <span className="w-10 shrink-0 text-[15px] font-semibold text-[#78716C]">
+          {entry.index}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[32px] font-bold leading-tight text-[#92745B] md:text-[36px]">
+            {entry.title}
           </span>
+          {meta.chips.length > 0 && (
+            <span className="mt-2 flex flex-wrap gap-2">
+              {meta.chips.map((chip) => (
+                <span
+                  key={chip}
+                  className="rounded-full border border-[#E7E0D6] bg-white px-3 py-1 text-[13px] font-medium text-[#78716C]"
+                >
+                  {chip}
+                </span>
+              ))}
+            </span>
+          )}
         </span>
         <span
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg font-semibold transition-colors ${
-            open ? "bg-[#111111] text-white" : "text-[#78716C]"
-          }`}
+          aria-hidden
+          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[2px] bg-[#2F2A26] text-2xl font-semibold text-white"
         >
-          {open ? "–" : "+"}
+          {open ? "−" : "+"}
         </span>
       </button>
+
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
@@ -95,68 +121,68 @@ function ServiceCard({
             transition={{ duration: 0.45, ease: "easeOut" }}
             className="overflow-hidden"
           >
-            <div className="px-7 pb-7 md:px-9 md:pb-9">
-              <ul className="mt-4 divide-y divide-[#E7E0D6]/70">
-                {services.map((s) => (
-                  <PriceRow key={s.name} {...s} />
-                ))}
-              </ul>
-              <p className="mt-4 text-[15px] font-semibold text-[#92745B]">
-                {`${subtotalLabel} — $${subtotal}`}
-              </p>
-              <Link
-                href="#booking"
-                className="btn-wipe btn-wipe-dark mt-6 flex h-11 w-fit items-center rounded-full px-6 text-[15px] font-semibold"
-              >
-                {bookLabel} →
-              </Link>
+            <div className="grid gap-8 pb-12 md:grid-cols-[502px_1fr] md:gap-12">
+              <div className="relative aspect-[502/440] w-full max-w-[502px] overflow-hidden rounded-[20px]">
+                <Image
+                  src={photo(meta.photo)}
+                  alt={`${entry.title} at Scissor`}
+                  fill
+                  sizes="502px"
+                  className="object-cover"
+                />
+              </div>
+              <div>
+                {meta.intro && (
+                  <p className="text-[16px] leading-relaxed text-[#78716C]">{meta.intro}</p>
+                )}
+                <ul className="mt-2 divide-y divide-[#E7E0D6]">
+                  {services.map((s) => (
+                    <PriceRow key={s.name} {...s} />
+                  ))}
+                </ul>
+                <a
+                  href="tel:+17185550147"
+                  className="btn-wipe btn-wipe-dark mt-6 flex h-[50px] w-fit items-center px-7 text-[15px] font-semibold"
+                >
+                  Book this service →
+                </a>
+              </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-      {!open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.45, ease: "easeOut" }}
-          className="flex flex-1 flex-col px-7 pb-7 md:px-9 md:pb-9"
-        >
-          <div className="relative mt-5 min-h-[180px] flex-1 overflow-hidden rounded-[20px]">
-            <Image
-              src={photo(preview.photo)}
-              alt={`${title} — preview`}
-              fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover"
-            />
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {preview.chips.map((chip) => (
-              <span
-                key={chip}
-                className="rounded-full border border-[#E7E0D6] bg-[#F7F5F0] px-3 py-1 text-[12.5px] font-medium text-[#78716C]"
-              >
-                {chip}
-              </span>
-            ))}
-          </div>
-          <p className="mt-3 text-[14px] font-semibold text-[#1C1917]">
-            {`${services.length} services · from $${cheapest} · ${subtotalLabel} — $${subtotal}`}
-          </p>
-        </motion.div>
-      )}
     </div>
   );
 }
 
-export function Services() {
-  // Single-open: at most one card at a time, Cuts open by default.
-  const [openCard, setOpenCard] = useState<"cuts" | "colour" | null>("cuts");
-  const toggle = (card: "cuts" | "colour") => () =>
-    setOpenCard((current) => (current === card ? null : card));
+export function Services({ services }: { services: SiteData["services"] }) {
+  // Single-open: at most one category at a time, Cuts open by default.
+  const [openCard, setOpenCard] = useState<CategoryKey>("cuts");
+
+  // Honour a ?open-service=s1..s4 deep link on load. Read after mount so
+  // the menu still renders in the static HTML — the query string is a
+  // client-only read. The effect is intentional.
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get("open-service");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (param && PARAM_TO_KEY[param]) setOpenCard(PARAM_TO_KEY[param]);
+  }, []);
+
+  const toggle = (entry: (typeof CATEGORY_ORDER)[number]) => () => {
+    setOpenCard((current) => {
+      const next = current === entry.key ? "cuts" : entry.key;
+      // Clicking Cuts clears the param (it is the default); any other
+      // category sets it.
+      const url = new URL(window.location.href);
+      if (next === "cuts") url.searchParams.delete("open-service");
+      else url.searchParams.set("open-service", entry.id);
+      window.history.replaceState(null, "", url);
+      return next;
+    });
+  };
 
   return (
-    <section id="services" className="bg-[#F7F5F0]">
+    <section id="services" className="bg-[#F7F5F0] scroll-mt-[120px]">
       <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-28">
         <Reveal>
           <Eyebrow index="03" label="Service menu" />
@@ -166,62 +192,23 @@ export function Services() {
           className="mt-6 text-[40px] font-extrabold leading-[1.08] tracking-tight md:text-[56px]"
         />
         <Reveal delay={0.1}>
-          <p className="mt-4 max-w-[640px] text-lg text-[#78716C]">
-            Prices by service, length and time — never by gender. Every cut starts with a
-            consultation.
+          <p className="mt-4 max-w-[640px] text-lg leading-relaxed text-[#78716C]">
+            Prices start from the time your service takes. Your stylist confirms the final
+            price at consultation, before a single snip.
           </p>
         </Reveal>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-2">
-          <Reveal>
-            <ServiceCard
-              title="Cuts"
-              openHint="Expanded — tap to collapse"
-              services={cuts}
-              subtotalLabel="Cuts subtotal"
-              subtotal={cutsSubtotal}
-              bookLabel="Book this service"
-              preview={{ photo: "p07-jonah", chips: ["Fades", "Crops", "Long layers"] }}
-              open={openCard === "cuts"}
-              onToggle={toggle("cuts")}
+        <div className="mt-12">
+          {CATEGORY_ORDER.filter((entry) => services[entry.key].length > 0).map((entry) => (
+            <ServiceCategory
+              key={entry.key}
+              entry={entry}
+              services={services[entry.key]}
+              open={openCard === entry.key}
+              onToggle={toggle(entry)}
             />
-          </Reveal>
-          <Reveal delay={0.1}>
-            <ServiceCard
-              title="Colour"
-              openHint="All four colour services"
-              services={colour}
-              subtotalLabel="Colour subtotal"
-              subtotal={colourSubtotal}
-              bookLabel="Book colour"
-              preview={{ photo: "p10-look-01", chips: ["Balayage", "Gloss", "Grey blending"] }}
-              open={openCard === "colour"}
-              onToggle={toggle("colour")}
-            />
-          </Reveal>
+          ))}
         </div>
-
-        <Reveal delay={0.1}>
-          <div className="mt-6 rounded-[24px] bg-[#2F2A26] px-7 py-6">
-            <p className="text-lg font-bold text-[#F7F5F0]">
-              {`All 8 services — $${allServicesSubtotal}`}
-            </p>
-            <p className="mt-1 text-sm text-[#C1B3A6]">
-              Cuts ${cutsSubtotal} + Colour ${colourSubtotal} = ${allServicesSubtotal}
-            </p>
-          </div>
-        </Reveal>
-
-        <Reveal delay={0.15}>
-          <p className="mt-8 text-base font-semibold text-[#1C1917]">
-            Most booked this week: {mostBooked.name}, {mostBooked.duration}, from $
-            {mostBooked.priceFrom}
-          </p>
-          <p className="mt-2 max-w-[720px] text-sm leading-relaxed text-[#78716C]">
-            Skin fade and beard is a combo — the $45 skin fade alone is a separate service.
-            Both prices stand.
-          </p>
-        </Reveal>
       </div>
     </section>
   );

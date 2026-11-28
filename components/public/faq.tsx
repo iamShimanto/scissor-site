@@ -1,18 +1,23 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import { business, faqs } from "@/lib/data";
+import type { SiteBusiness, SiteData } from "@/lib/site-data";
 import { Eyebrow, Reveal } from "./motion/reveal";
 import { ScrubHeading } from "./motion/scrub-heading";
 
-// FAQ (PUB-11): single-open accordion, first question open by default
-// (ANIMATION-TIMINGS.md §8), 0.45s height + opacity, + turns into a
-// dark – when open. ?open-question=qN opens that question instead.
-// NOTE: the board shows q2 expanded; the timings + task spec say first
-// open — first open wins, q2 is one click (or ?open-question=q2) away.
-export function Faq() {
+// FAQ (research §1.10): single-open accordion, Q1 open by default,
+// 0.45 s height + opacity, + turns into a dark – when open. Clicking a
+// question sets ?open-question=qN; clicking the open question closes it
+// and clears the param to ?open-question= (empty). The deep link is also
+// honoured on load.
+export function Faq({
+  business,
+  faqs,
+}: {
+  business: SiteBusiness;
+  faqs: SiteData["faqs"];
+}) {
   const [open, setOpen] = useState<string>(faqs[0].id);
 
   // ?open-question=qN applies after mount, so the accordion still renders
@@ -23,10 +28,22 @@ export function Faq() {
     const requested = new URLSearchParams(window.location.search).get("open-question");
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (requested && faqs.some((f) => f.id === requested)) setOpen(requested);
-  }, []);
+  }, [faqs]);
+
+  const toggle = (faqId: string) => () => {
+    setOpen((current) => {
+      const next = current === faqId ? "" : faqId;
+      const url = new URL(window.location.href);
+      // The original clears the param to an empty value on close, it
+      // does not drop the key.
+      url.searchParams.set("open-question", next);
+      window.history.replaceState(null, "", url);
+      return next;
+    });
+  };
 
   return (
-    <section id="faq" className="bg-[#F7F5F0]">
+    <section id="faq" className="bg-[#F7F5F0] scroll-mt-[120px]">
       <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-28">
         <Reveal>
           <Eyebrow index="10" label="FAQ" />
@@ -36,7 +53,9 @@ export function Faq() {
           className="mt-6 text-[40px] font-extrabold leading-[1.08] tracking-tight md:text-[56px]"
         />
         <Reveal delay={0.1}>
-          <p className="mt-4 text-lg text-[#78716C]">Six questions every first-timer asks.</p>
+          <p className="mt-4 max-w-[640px] text-lg leading-relaxed text-[#78716C]">
+            Cannot find what you are looking for? Call the studio and we will happily help.
+          </p>
         </Reveal>
 
         <div className="mt-12 space-y-4">
@@ -50,9 +69,10 @@ export function Faq() {
                 >
                   <button
                     type="button"
-                    onClick={() => setOpen(isOpen ? "" : faq.id)}
+                    onClick={toggle(faq.id)}
                     className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
                     aria-expanded={isOpen}
+                    aria-label="Show or hide answer"
                   >
                     <span className="text-base font-bold text-[#1C1917] md:text-lg">
                       {faq.question}
@@ -86,15 +106,14 @@ export function Faq() {
         </div>
 
         <Reveal delay={0.1}>
-          <p className="mt-10 text-base text-[#78716C]">
-            Cannot find what you are looking for? Call the studio — {business.phone}.
-          </p>
-          <Link
-            href={`tel:${business.phone.replace(/[^0-9]/g, "")}`}
-            className="btn-wipe btn-wipe-dark mt-5 flex h-11 w-fit items-center rounded-full px-6 text-[15px] font-semibold"
-          >
-            Call the studio →
-          </Link>
+          <div className="mt-10">
+            <a
+              href={`tel:+1${business.phone.replace(/[^0-9]/g, "")}`}
+              className="btn-wipe btn-wipe-dark flex h-[50px] w-fit items-center px-7 text-[15px] font-semibold"
+            >
+              Call the studio →
+            </a>
+          </div>
         </Reveal>
       </div>
     </section>

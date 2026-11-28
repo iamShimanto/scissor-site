@@ -3,24 +3,45 @@
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { business, reviews } from "@/lib/data";
 import { photo } from "@/lib/photos";
+import type { SiteBusiness, SiteData } from "@/lib/site-data";
 import { Eyebrow, Reveal } from "./motion/reveal";
-import { Marquee } from "./motion/marquee";
+import { ScrubHeading } from "./motion/scrub-heading";
 
-// Reviews (PUB-09): 4.9 + 980+ Google reviews, featured quote, avatar
-// selector row (active avatar ringed in tan), and the short-quote pills
-// as a marquee — 78s loop, NO hover pause (ANIMATION-TIMINGS.md §4b;
-// measured 30 px/s on the original, one set ≈2330px, hovered speed
-// identical to unhovered). The featured review auto-rotates every 7s
-// with a 0.5s fade only (§7), in the order Daniel → Sofia → Kwame →
-// Leah → …; clicking an avatar jumps to that review and restarts the timer.
+// Reviews (research §1.08): the H2 IS "4.9 from 980+ Google reviews".
+// One featured review at a time with a large portrait (483×569) on the
+// right; quote, name, service line and portrait change IN SYNC — a 0.5 s
+// crossfade where all four swap together (AnimatePresence popLayout, so
+// the entering quote takes the layout at once). The old mode="wait" let
+// the name and ring jump a full beat ahead of the quote — that was the
+// desync.
+//
+// The cycle is the four featured reviewers, 7 s each, in seed order
+// Sofia → Kwame → Leah → Daniel, starting at Sofia. Avatar buttons are
+// 64×64 with 56×56 photos (aria-label = the reviewer's full name);
+// clicking one selects that reviewer and resets the 7 s timer.
+//
+// The pills strip under the featured review is STATIC — it does not
+// auto-scroll (the earlier "30 px/s marquee" reading was a transient as
+// the strip settled after scrolling). It is a horizontally scrollable
+// strip of the 7 short title + short name pills.
 const HOLD_MS = 7000;
-const ORDER = [0, 1, 3, 4, 2, 5, 6]; // Daniel, Sofia, Kwame, Leah, Priya, Tom, Mina
 
-export function Reviews() {
-  const [pos, setPos] = useState(0);
-  const review = reviews[ORDER[pos % ORDER.length]];
+export function Reviews({
+  business,
+  reviews,
+  reviewPills,
+  defaultIndex = 0,
+}: {
+  business: SiteBusiness;
+  reviews: SiteData["reviews"];
+  reviewPills: SiteData["reviewPills"];
+  defaultIndex?: number;
+}) {
+  const featured = reviews.filter((r) => r.featured);
+  const cycle = featured.length > 0 ? featured : reviews;
+  const [pos, setPos] = useState(defaultIndex % cycle.length);
+  const review = cycle[pos % cycle.length];
 
   useEffect(() => {
     const timer = setInterval(() => setPos((p) => p + 1), HOLD_MS);
@@ -28,32 +49,20 @@ export function Reviews() {
   }, [pos]);
 
   return (
-    <section id="reviews" className="bg-[#F7F5F0]">
+    <section id="reviews" className="bg-[#F7F5F0] scroll-mt-[120px]">
       <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-28">
         <Reveal>
           <Eyebrow index="08" label="Client reviews" />
         </Reveal>
+        <ScrubHeading
+          lines={[`${business.rating} from ${business.reviewCount} Google`, "tan:reviews."]}
+          className="mt-6 text-[40px] font-extrabold leading-[1.08] tracking-tight md:text-[56px]"
+        />
 
-        <Reveal delay={0.05}>
-          <div className="mt-6 flex flex-wrap items-end gap-5">
-            <p className="text-7xl font-extrabold leading-none text-[#1C1917] md:text-8xl">
-              {business.rating}
-            </p>
-            <div className="pb-2">
-              <p className="text-2xl tracking-wide text-[#92745B]" aria-label="5 out of 5 stars">
-                ★★★★★
-              </p>
-              <p className="mt-1 text-sm font-medium text-[#78716C]">
-                {business.reviewCount} Google reviews
-              </p>
-            </div>
-          </div>
-        </Reveal>
-
-        <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_380px]">
+        <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_483px]">
           <Reveal>
             <div className="flex h-full flex-col justify-between rounded-[28px] border border-[#E7E0D6] bg-white p-7 md:p-10">
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="popLayout">
                 <motion.blockquote
                   key={review.name}
                   initial={{ opacity: 0 }}
@@ -73,8 +82,8 @@ export function Reviews() {
             </div>
           </Reveal>
           <Reveal delay={0.1}>
-            <div className="relative aspect-[4/3] h-full min-h-[280px] overflow-hidden rounded-[28px] bg-[#2F2A26] lg:aspect-auto">
-              <AnimatePresence mode="wait">
+            <div className="relative h-[569px] w-full overflow-hidden rounded-[28px] bg-[#2F2A26]">
+              <AnimatePresence mode="popLayout">
                 <motion.div
                   key={review.name}
                   className="absolute inset-0"
@@ -88,7 +97,7 @@ export function Reviews() {
                       src={photo(review.photo)}
                       alt={`${review.name} after a fresh cut at Scissor`}
                       fill
-                      sizes="(max-width: 1024px) 100vw, 380px"
+                      sizes="483px"
                       className="object-cover"
                     />
                   ) : (
@@ -104,46 +113,55 @@ export function Reviews() {
 
         <Reveal delay={0.1}>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            {reviews.map((r, i) => {
-              const active = ORDER[pos % ORDER.length] === i;
+            {cycle.map((r, i) => {
+              const active = pos % cycle.length === i;
               return (
                 <button
                   key={r.name}
                   type="button"
-                  onClick={() => setPos(ORDER.indexOf(i))}
-                  aria-label={`Show review by ${r.name}`}
+                  onClick={() => setPos(i)}
+                  aria-label={r.name}
                   aria-pressed={active}
-                  className={`flex h-12 w-12 items-center justify-center rounded-full text-base font-bold transition-all ${
+                  className={`relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full transition-all ${
                     active
-                      ? "bg-[#92745B] text-white ring-2 ring-[#92745B] ring-offset-2 ring-offset-[#F7F5F0]"
-                      : "bg-[#92745B]/70 text-white hover:bg-[#92745B]"
+                      ? "ring-2 ring-[#92745B] ring-offset-2 ring-offset-[#F7F5F0]"
+                      : "hover:ring-2 hover:ring-[#92745B]/50 hover:ring-offset-2 hover:ring-offset-[#F7F5F0]"
                   }`}
                 >
-                  {r.initial}
+                  {r.photo ? (
+                    <span className="relative block h-14 w-14 overflow-hidden rounded-full">
+                      <Image
+                        src={photo(r.photo)}
+                        alt={r.name}
+                        fill
+                        sizes="56px"
+                        className="object-cover"
+                      />
+                    </span>
+                  ) : (
+                    <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#92745B]/70 text-base font-bold text-white">
+                      {r.initial}
+                    </span>
+                  )}
                 </button>
               );
             })}
-            <p className="ml-1 text-sm text-[#78716C]">
-              {review.name}
-              {review.featured ? " — featured review" : ""}
-            </p>
+            <p className="ml-1 text-sm text-[#78716C]">{review.name}</p>
           </div>
         </Reveal>
 
         <Reveal delay={0.15}>
-          <Marquee duration={78} className="mt-10">
-            {reviews.map((r) => (
+          <div className="mt-10 flex gap-3 overflow-x-auto pb-2">
+            {reviewPills.map((pill) => (
               <span
-                key={r.name}
-                className="mx-4 flex items-center gap-2 whitespace-nowrap rounded-full border border-[#E7E0D6] bg-white px-14 py-2.5 text-sm font-medium text-[#78716C]"
+                key={pill.name}
+                className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[#E7E0D6] bg-white px-5 py-2.5 text-sm font-medium text-[#78716C]"
               >
-                <span className="text-[#92745B]">★</span> {r.short}
+                <span className="text-[#92745B]">★</span> {pill.title}
+                <span className="text-[#A8A29E]">— {pill.name}</span>
               </span>
             ))}
-          </Marquee>
-          <p className="mt-6 text-sm text-[#78716C]">
-            Short quotes from Google reviews — full reviews on the Google profile.
-          </p>
+          </div>
         </Reveal>
       </div>
     </section>

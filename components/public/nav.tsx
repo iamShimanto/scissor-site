@@ -1,15 +1,19 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { navLinks } from "@/lib/photos";
+import { logoImage, navLinks } from "@/lib/photos";
 
-// Sticky nav (ANIMATION-TIMINGS.md §11): pinned, never hides. Transparent
-// over the hero, solid dark once the hero scrolls out — threshold
-// scrollY ≈ 900–1000px. No height change, no shadow; only the fill changes.
-// Mobile is ALWAYS solid dark: the MOB-01 hero top is cream, so white type
-// on a transparent bar is unreadable at scroll 0 (verify 2026-11-28 —
-// SCISSOR wordmark + hamburger were invisible on cream).
+// Sticky nav (research §0, ANIMATION-TIMINGS.md §11): pinned, never
+// hides. Transparent over the hero, solid dark once the hero scrolls
+// out — threshold scrollY ≈ 900–1000 px. ~90 px tall. No height change,
+// no shadow; only the fill changes. The logo is the original's own
+// wordmark image (141×24), linking to /#hero. "Book a chair" goes to
+// /contact, where the booking form lives.
+// Mobile is ALWAYS solid dark: the MOB-01 hero top is cream, so white
+// type on a transparent bar is unreadable at scroll 0 (verify 2026-11-28
+// — SCISSOR wordmark + hamburger were invisible on cream).
 export function Nav() {
   const [solid, setSolid] = useState(false);
   const [narrow, setNarrow] = useState(false);
@@ -38,10 +42,16 @@ export function Nav() {
         solid || open || narrow ? "bg-[#2F2A26]" : "bg-transparent"
       }`}
     >
-      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-5 md:px-10">
-        <Link href="#top" className="flex items-baseline gap-3 text-white">
-          <span className="text-xl font-extrabold tracking-tight">SCISSOR</span>
-          <span className="hidden text-sm text-[#C1B3A6] sm:inline">Hair Studio, Brooklyn</span>
+      <div className="mx-auto flex h-[90px] max-w-[1440px] items-center justify-between px-5 md:px-10">
+        <Link href="/#hero" aria-label="Scissor — home">
+          <Image
+            src={logoImage.src}
+            alt={logoImage.alt}
+            width={141}
+            height={24}
+            priority
+            className="h-6 w-[141px]"
+          />
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex" aria-label="Main">
@@ -58,8 +68,8 @@ export function Nav() {
 
         <div className="flex items-center gap-3">
           <Link
-            href="#booking"
-            className="btn-wipe btn-wipe-light hidden h-11 items-center rounded-full px-5 text-[15px] font-semibold sm:flex"
+            href="/contact"
+            className="btn-wipe btn-wipe-light hidden h-[50px] items-center px-5 text-[15px] font-semibold sm:flex"
           >
             Book a chair →
           </Link>
@@ -79,7 +89,7 @@ export function Nav() {
 
       {open && (
         <nav className="border-t border-white/10 bg-[#2F2A26] px-5 pb-6 pt-2 md:hidden" aria-label="Mobile">
-          {[...navLinks, { label: "Book a chair", href: "#booking" }].map((link) => (
+          {[...navLinks, { label: "Book a chair", href: "/contact" }].map((link) => (
             <Link
               key={link.href + link.label}
               href={link.href}

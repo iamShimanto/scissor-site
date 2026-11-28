@@ -18,10 +18,9 @@ export default function ContentEditor({ data }: { data: AdminData }) {
   const { content } = data;
   const [heroHeadline, setHeroHeadline] = useState(content.heroHeadline);
   const [heroSubhead, setHeroSubhead] = useState(content.heroSubhead);
-  const [mostBookedLine, setMostBookedLine] = useState(content.mostBookedLine);
   const [aboutText, setAboutText] = useState(content.aboutText);
-  const [whyReasons, setWhyReasons] = useState<string[]>(content.whyReasons);
-  const [visitSteps, setVisitSteps] = useState<string[]>(content.visitSteps);
+  const [whyCards, setWhyCards] = useState(content.whyCards);
+  const [visitCards, setVisitCards] = useState(content.visitCards);
   const [faqs, setFaqs] = useState(content.faqs);
   const [address, setAddress] = useState(content.address);
   const [phone, setPhone] = useState(content.phone);
@@ -35,27 +34,29 @@ export default function ContentEditor({ data }: { data: AdminData }) {
     }
     const ok = await patchResource(
       "content",
-      { heroHeadline: heroHeadline.trim(), heroSubhead, mostBookedLine, aboutText, whyReasons, visitSteps, faqs, address, phone, email, hours },
+      { heroHeadline: heroHeadline.trim(), heroSubhead, aboutText, whyCards, visitCards, faqs, address, phone, email, hours },
       "Content saved — the public site now shows the new copy",
       "Site content updated",
     );
     if (ok) router.refresh();
   }
 
-  function editList(
-    list: string[],
-    setList: (next: string[]) => void,
+  // Card titles are edited by prompt (same as the old string lists);
+  // the card's line, pills and photo are design data, edited in code.
+  function editCardTitle<T extends { title: string }>(
+    cards: T[],
+    setCards: (next: T[]) => void,
     index: number,
     label: string,
   ) {
-    const current = list[index];
+    const current = cards[index].title;
     const next = window.prompt(label, current);
     if (next === null) return;
     if (!next.trim()) {
       toast.error("That line cannot be empty");
       return;
     }
-    setList(list.map((item, i) => (i === index ? next.trim() : item)));
+    setCards(cards.map((card, i) => (i === index ? { ...card, title: next.trim() } : card)));
   }
 
   function editFaq(index: number) {
@@ -86,7 +87,9 @@ export default function ContentEditor({ data }: { data: AdminData }) {
           <div className="space-y-3">
             <input className={inputClass} value={heroHeadline} onChange={(e) => setHeroHeadline(e.target.value)} aria-label="Hero headline" />
             <input className={inputClass} value={heroSubhead} onChange={(e) => setHeroSubhead(e.target.value)} aria-label="Hero subhead" />
-            <input className={inputClass} value={mostBookedLine} onChange={(e) => setMostBookedLine(e.target.value)} aria-label="Most-booked line" />
+            <p className="text-[13px] text-[#78716C]">
+              The “Most booked” line on the hero is built from the combo in Services &amp; Pricing — change it there.
+            </p>
           </div>
           <div className="relative h-[130px] overflow-hidden rounded-[20px]">
             <Image src={content.heroPhoto} alt="Hero photo" fill className="object-cover" sizes="320px" />
@@ -108,10 +111,10 @@ export default function ContentEditor({ data }: { data: AdminData }) {
         <Card>
           <h2 className="mb-4 text-[15px] font-semibold">Why Scissor — 4 reasons</h2>
           <ul className="space-y-2.5 text-[14px]">
-            {whyReasons.map((reason, i) => (
+            {whyCards.map((card, i) => (
               <li key={i} className="flex items-center justify-between gap-3">
-                <span>{String(i + 1).padStart(2, "0")} {reason}</span>
-                <button type="button" className="font-medium text-[#92745B]" onClick={() => editList(whyReasons, setWhyReasons, i, "Why Scissor reason")}>Edit</button>
+                <span>{String(i + 1).padStart(2, "0")} {card.title}</span>
+                <button type="button" className="font-medium text-[#92745B]" onClick={() => editCardTitle(whyCards, setWhyCards, i, "Why Scissor reason")}>Edit</button>
               </li>
             ))}
           </ul>
@@ -122,10 +125,10 @@ export default function ContentEditor({ data }: { data: AdminData }) {
         <Card>
           <h2 className="mb-4 text-[15px] font-semibold">Your visit — 4 steps</h2>
           <ul className="space-y-2.5 text-[14px]">
-            {visitSteps.map((step, i) => (
+            {visitCards.map((card, i) => (
               <li key={i} className="flex items-center justify-between gap-3">
-                <span>{String(i + 1).padStart(2, "0")} {step}</span>
-                <button type="button" className="font-medium text-[#92745B]" onClick={() => editList(visitSteps, setVisitSteps, i, "Visit step")}>Edit</button>
+                <span>{String(i + 1).padStart(2, "0")} {card.title}</span>
+                <button type="button" className="font-medium text-[#92745B]" onClick={() => editCardTitle(visitCards, setVisitCards, i, "Visit step")}>Edit</button>
               </li>
             ))}
           </ul>

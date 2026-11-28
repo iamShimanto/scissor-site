@@ -12,12 +12,12 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://scissor.byteflyo.shop"),
   title: "Scissor | Hair Salon in Brooklyn, Cuts and Colour",
   description:
-    "Scissor Hair Studio in Brooklyn — cuts, colour and grooming for every head of hair. Twelve stylists, one open floor, transparent pricing. Tue–Sun, 9 am to 8 pm.",
+    "Scissor is a hair studio in Williamsburg, Brooklyn. Cuts, skin fades, colour and grooming for every head of hair. Book your chair today.",
   openGraph: {
     title: "Scissor | Hair Salon in Brooklyn, Cuts and Colour",
     description:
-      "Cuts, colour and grooming for every head of hair. Tailored to your texture, your lifestyle and the look you actually want.",
-    images: ["/photos/p02-hero.jpg"],
+      "Scissor is a hair studio in Williamsburg, Brooklyn. Cuts, skin fades, colour and grooming for every head of hair. Book your chair today.",
+    images: ["/photos/h1-blowdry.webp"],
   },
 };
 

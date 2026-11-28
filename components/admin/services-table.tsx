@@ -12,7 +12,7 @@ import { addResource, deleteResource, patchResource } from "./api";
 import type { AdminData, Service } from "@/lib/admin-data";
 import { formatDuration as fmt, money as m } from "@/lib/admin-data";
 
-const CATEGORIES = ["Cuts", "Colour", "Beard", "Kids"] as const;
+const CATEGORIES = ["Cuts", "Colour", "Grooming", "Care", "Beard", "Kids"] as const;
 
 type Draft = { name: string; price: string; durationMinutes: string; category: Service["category"] };
 
@@ -30,8 +30,16 @@ export default function ServicesTable({ data }: { data: AdminData }) {
     () => (tab === "All" ? services : services.filter((s) => s.category === tab)),
     [services, tab],
   );
-  const cuts = services.filter((s) => s.category === "Cuts").reduce((n, s) => n + s.price, 0);
-  const colour = services.filter((s) => s.category === "Colour").reduce((n, s) => n + s.price, 0);
+  const subtotalByCategory = (category: Service["category"]) =>
+    services
+      .filter((s) => s.category === category)
+      .reduce((n, s) => n + s.price, 0);
+  const subtotalLine = (category: Service["category"]) =>
+    services
+      .filter((s) => s.category === category)
+      .map((s) => s.price.toLocaleString("en-US"))
+      .join(" + ");
+  const total = services.reduce((n, s) => n + s.price, 0);
 
   function startEdit(service: Service) {
     setEditing(service);
@@ -195,9 +203,17 @@ export default function ServicesTable({ data }: { data: AdminData }) {
         </Card>
         <Card>
           <h2 className="mb-3 text-[15px] font-semibold">Subtotals</h2>
-          <p className="text-[14px]">Cuts {m(cuts)} = 5,650 + 8,150 + 10,650 + 4,400</p>
-          <p className="mt-1 text-[14px]">Colour {m(colour)} = 17,550 + 27,550 + 9,400 + 6,900</p>
-          <p className="mt-1 text-[14px] font-semibold text-[#92745B]">All 8 services {m(cuts + colour)}</p>
+          {(["Cuts", "Colour", "Grooming", "Care", "Beard", "Kids"] as const).map(
+            (category) =>
+              services.some((s) => s.category === category) && (
+                <p key={category} className="text-[14px]">
+                  {category} {m(subtotalByCategory(category))} = {subtotalLine(category)}
+                </p>
+              ),
+          )}
+          <p className="mt-1 text-[14px] font-semibold text-[#92745B]">
+            All {services.length} services {m(total)}
+          </p>
         </Card>
       </div>
 

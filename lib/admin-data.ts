@@ -36,7 +36,9 @@ export interface Service {
   name: string;
   price: number;
   durationMinutes: number;
-  category: "Cuts" | "Colour" | "Beard" | "Kids";
+  // The original's menu categories. Beard / Kids are board-era categories
+  // kept for backwards compatibility with older store files.
+  category: "Cuts" | "Colour" | "Grooming" | "Care" | "Beard" | "Kids";
 }
 
 export interface Stylist {
@@ -44,6 +46,7 @@ export interface Stylist {
   name: string;
   role: string;
   specialty: string;
+  experience: string;
   rating: number;
   todayBookings: number;
   photo: string;
@@ -64,6 +67,9 @@ export interface Customer {
 export interface Transformation {
   id: string;
   title: string;
+  // Tab label + detail line as shown on the public Transformations section.
+  tab: string;
+  detail: string;
   service: string;
   stylist: string;
   minutes: number;
@@ -83,7 +89,14 @@ export interface LookbookItem {
 export interface Review {
   id: string;
   name: string;
+  // Long quote — the one the public review switcher shows.
   quote: string;
+  // Short quote — the pill in the review marquee + the admin list row.
+  short: string;
+  // "Skin fade with Marcus" — shown under the reviewer's name.
+  service: string;
+  // Reviewer portrait, /photos/<stem>.jpg, or null (initial tile).
+  photo: string | null;
   stars: number;
   featured: boolean;
   visible: boolean;
@@ -116,11 +129,10 @@ export interface AdminData {
   content: {
     heroHeadline: string;
     heroSubhead: string;
-    mostBookedLine: string;
     heroPhoto: string;
     aboutText: string;
-    whyReasons: string[];
-    visitSteps: string[];
+    whyCards: { title: string; line: string; pills: string[]; photo: string }[];
+    visitCards: { title: string; line: string; duration: string; photo: string }[];
     faqs: Faq[];
     address: string;
     phone: string;
@@ -162,15 +174,43 @@ export interface AdminData {
   };
 }
 
-// @ts-expect-error TS5097 — the .ts extension is required for Node's
-// type-stripping test runner; Next resolves the same path fine.
+// @ts-expect-error TS5097 — the .ts extension is required for Node's type-stripping test runner; Next resolves the same path fine.
 import { taka } from "./money.ts";
+// @ts-expect-error TS5097 — same as above.
+import { photo } from "./photos.ts";
+import {
+  business,
+  colour,
+  cuts,
+  danielSpend,
+  faqs as publicFaqs,
+  grooming,
+  care,
+  mostBooked as publicMostBooked,
+  reviews as publicReviews,
+  stylists as publicStylists,
+  todayRevenue,
+  transformationCases,
+  visitSteps,
+  weekRevenue as publicWeekRevenue,
+  whyScissor,
+  // @ts-expect-error TS5097 — the .ts extension is required for Node's type-stripping test runner; Next resolves the same path fine. The error lands on the `from` line below.
+} from "./data.ts";
 
 export function formatDuration(minutes: number): string {
   if (minutes < 60) return `${minutes} min`;
   if (minutes === 60) return "1 hr";
   if (minutes % 60 === 0) return `${minutes / 60} hrs`;
-  return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  return `${hours} ${hours === 1 ? "hr" : "hrs"} ${minutes % 60} min`;
+}
+
+/** Inverse of formatDuration — "40 min" → 40, "2 hrs" → 120, "3 hrs 30 min" → 210. */
+export function durationToMinutes(duration: string): number {
+  const hours = duration.match(/(\d+)\s*hrs?/);
+  const minutes = duration.match(/(\d+)\s*min/);
+  if (!hours && !minutes) throw new Error(`cannot parse duration "${duration}"`);
+  return (hours ? Number(hours[1]) * 60 : 0) + (minutes ? Number(minutes[1]) : 0);
 }
 
 export function money(amount: number): string {
@@ -181,21 +221,17 @@ export function seedAdminData(): AdminData {
   return {
     stats: {
       todayBookings: 18,
-      todayRevenue: 160900,
+      todayRevenue,
       pendingRequests: 4,
-      rating: 4.9,
-      reviewCount: "980+",
+      rating: business.rating,
+      reviewCount: business.reviewCount,
     },
-    // Mon–Sun, kept in this order on purpose: 147850+165400+155350+182950+161650+160900+85950 = 1060050.
-    weekRevenue: [
-      { day: "Mon", amount: 147850 },
-      { day: "Tue", amount: 165400 },
-      { day: "Wed", amount: 155350 },
-      { day: "Thu", amount: 182950 },
-      { day: "Fri", amount: 161650 },
-      { day: "Sat", amount: 160900 },
-      { day: "Sun", amount: 85950 },
-    ],
+    // Mon–Sun, kept in this order on purpose — derived from lib/data.ts,
+    // so the public site and the admin can never drift apart.
+    weekRevenue: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day, i) => ({
+      day,
+      amount: publicWeekRevenue[i],
+    })),
     topServices: [
       { name: "Skin fade", booked: 6 },
       { name: "Balayage", booked: 3 },
@@ -210,10 +246,10 @@ export function seedAdminData(): AdminData {
       { id: "b06", customer: "Kwame A.", service: "Kids cut", stylist: "Ava Laurent", time: "11:30 am", price: 4400, status: "Pending" },
       { id: "b07", customer: "Leah M.", service: "Balayage", stylist: "Priya Shah", time: "12:00 pm", price: 27550, status: "Completed" },
       { id: "b08", customer: "Kwame A.", service: "Signature cut", stylist: "Unassigned", time: "12:30 pm", price: 8150, status: "Pending" },
-      { id: "b09", customer: "Leah M.", service: "Long layers", stylist: "Jonah Kim", time: "1:00 pm", price: 10650, status: "Confirmed" },
+      { id: "b09", customer: "Leah M.", service: "Long cut and blow dry", stylist: "Jonah Kim", time: "1:00 pm", price: 10650, status: "Confirmed" },
       { id: "b10", customer: "Sofia R.", service: "Gloss refresh", stylist: "Unassigned", time: "2:00 pm", price: 6900, status: "Confirmed" },
       { id: "b11", customer: "Tom H.", service: "Signature cut", stylist: "Marcus Reid", time: "2:30 pm", price: 8150, status: "Completed" },
-      { id: "b12", customer: "Priya K.", service: "Long layers", stylist: "Ava Laurent", time: "3:00 pm", price: 10650, status: "Confirmed" },
+      { id: "b12", customer: "Priya K.", service: "Long cut and blow dry", stylist: "Ava Laurent", time: "3:00 pm", price: 10650, status: "Confirmed" },
       { id: "b13", customer: "Mina L.", service: "Gloss refresh", stylist: "Priya Shah", time: "3:30 pm", price: 6900, status: "Pending" },
       { id: "b14", customer: "Tom H.", service: "Grey blending", stylist: "Jonah Kim", time: "4:00 pm", price: 9400, status: "Completed" },
       { id: "b15", customer: "Priya K.", service: "Grey blending", stylist: "Ava Laurent", time: "4:30 pm", price: 9400, status: "Cancelled" },
@@ -232,92 +268,85 @@ export function seedAdminData(): AdminData {
       { day: "Sun", time: "3:30", name: "Mina" },
     ],
     services: [
-      { id: "s01", name: "Skin fade", price: 5650, durationMinutes: 40, category: "Cuts" },
-      { id: "s02", name: "Signature cut", price: 8150, durationMinutes: 45, category: "Cuts" },
-      { id: "s03", name: "Long layers", price: 10650, durationMinutes: 75, category: "Cuts" },
-      { id: "s04", name: "Kids cut", price: 4400, durationMinutes: 30, category: "Cuts" },
-      { id: "s05", name: "Full colour", price: 17550, durationMinutes: 120, category: "Colour" },
-      { id: "s06", name: "Balayage", price: 27550, durationMinutes: 180, category: "Colour" },
-      { id: "s07", name: "Grey blending", price: 9400, durationMinutes: 60, category: "Colour" },
-      { id: "s08", name: "Gloss refresh", price: 6900, durationMinutes: 40, category: "Colour" },
+      ...cuts.map((s, i) => ({ id: `s0${i + 1}`, name: s.name, price: s.price, durationMinutes: durationToMinutes(s.duration), category: "Cuts" as const })),
+      ...colour.map((s, i) => ({ id: `s0${i + 5}`, name: s.name, price: s.price, durationMinutes: durationToMinutes(s.duration), category: "Colour" as const })),
+      ...grooming.map((s, i) => ({ id: `s1${i}`, name: s.name, price: s.price, durationMinutes: durationToMinutes(s.duration), category: "Grooming" as const })),
+      ...care.map((s, i) => ({ id: `s2${i}`, name: s.name, price: s.price, durationMinutes: durationToMinutes(s.duration), category: "Care" as const })),
     ],
-    mostBooked: { name: "Skin fade and beard", minutes: 45, price: 6900, enabled: true },
-    stylists: [
-      { id: "st1", name: "Marcus Reid", role: "Senior barber", specialty: "Skin fades and beard sculpts", rating: 4.9, todayBookings: 5, photo: "/photos/a04-marcus.jpg" },
-      { id: "st2", name: "Priya Shah", role: "Senior stylist", specialty: "Long layers and blow dries", rating: 4.9, todayBookings: 4, photo: "/photos/a04-priya.jpg" },
-      { id: "st3", name: "Ava Laurent", role: "Colour director", specialty: "Balayage and lived in colour", rating: 4.9, todayBookings: 4, photo: "/photos/a04-ava.jpg" },
-      { id: "st4", name: "Jonah Kim", role: "Barber and stylist", specialty: "Textured crops and curls", rating: 4.9, todayBookings: 3, photo: "/photos/a04-jonah.jpg" },
-    ],
+    mostBooked: { name: publicMostBooked.name, minutes: durationToMinutes(publicMostBooked.duration), price: publicMostBooked.priceFrom, enabled: true },
+    stylists: publicStylists.map((s, i) => ({
+      id: `st${i + 1}`,
+      name: s.name,
+      role: s.role,
+      specialty: s.specialty,
+      experience: s.experience,
+      rating: business.rating,
+      todayBookings: s.bookingsToday,
+      photo: photo(s.photo),
+    })),
     customers: [
-      { id: "c1", name: "Daniel Okafor", lastService: "Skin fade", visits: 2, spend: 12550, status: "Regular", photo: "/photos/a05-daniel.jpg" },
+      { id: "c1", name: "Daniel Okafor", lastService: "Skin fade", visits: 2, spend: danielSpend.total, status: "Regular", photo: "/photos/a05-daniel.jpg" },
       { id: "c2", name: "Sofia R.", lastService: "Balayage", visits: 1, spend: null, status: "Regular", photo: null },
       { id: "c3", name: "Priya K.", lastService: "Grey blending", visits: 1, spend: null, status: "New", photo: null },
       { id: "c4", name: "Kwame A.", lastService: "Kids cut", visits: 1, spend: null, status: "Regular", photo: null },
-      { id: "c5", name: "Leah M.", lastService: "Long layers", visits: 1, spend: null, status: "Regular", photo: null },
+      { id: "c5", name: "Leah M.", lastService: "Long cut and blow dry", visits: 1, spend: null, status: "Regular", photo: null },
       { id: "c6", name: "Tom H.", lastService: "Signature cut", visits: 1, spend: null, status: "Regular", photo: null },
       { id: "c7", name: "Mina L.", lastService: "Gloss refresh", visits: 1, spend: null, status: "New", photo: null },
     ],
-    transformations: [
-      { id: "t1", title: "From overgrown to sharp", service: "Skin fade and beard sculpt", stylist: "Marcus Reid", minutes: 70, priceLabel: "from ৳6,900", before: "/photos/a06-case1-before.jpg", after: "/photos/a06-case1-after.jpg", active: true },
-      { id: "t2", title: "Brunette to soft blonde", service: "Balayage", stylist: "Priya Shah", minutes: 180, priceLabel: "৳27,550", before: "/photos/a06-case2-before.jpg", after: "/photos/a06-case2-after.jpg", active: true },
-      { id: "t3", title: "Curls, defined", service: "Long layers", stylist: "Ava Laurent", minutes: 75, priceLabel: "৳10,650", before: "/photos/a06-case3-before.jpg", after: "/photos/a06-case3-after.jpg", active: true },
-      { id: "t4", title: "Beard sculpt, sharp", service: "Beard sculpt", stylist: "Marcus Reid", minutes: 45, priceLabel: "from ৳6,900", before: "/photos/a06-case4-before.jpg", after: "/photos/a06-case4-after.jpg", active: true },
-    ],
+    transformations: transformationCases.map((c, i) => ({
+      id: `t${i + 1}`,
+      title: c.title,
+      tab: c.tab,
+      detail: c.detail,
+      service: c.service,
+      // The stylist credit is the original's display string ("Ana, colour
+      // director") — stored as-is, not mapped to a team member.
+      stylist: c.stylist,
+      minutes: durationToMinutes(c.time.replace(" in the chair", "")),
+      priceLabel: c.price,
+      before: photo(c.before),
+      after: photo(c.after),
+      active: true,
+    })),
     lookbook: [
-      { id: "l01", title: "Grey blending", category: "Fades", photo: "/photos/a07-01.jpg" },
-      { id: "l02", title: "Gloss shine", category: "Colour", photo: "/photos/a07-02.jpg" },
-      { id: "l03", title: "Textured top", category: "Fades", photo: "/photos/a07-03.jpg" },
-      { id: "l04", title: "Low fade", category: "Fades", photo: "/photos/a07-04.jpg" },
-      { id: "l05", title: "Curly top", category: "Curls", photo: "/photos/a07-05.jpg" },
-      { id: "l06", title: "Blonde bob", category: "Colour", photo: "/photos/a07-06.jpg" },
-      { id: "l07", title: "Hot towel shave", category: "Beard", photo: "/photos/a07-07.jpg" },
-      { id: "l08", title: "Braids / updo", category: "Curls", photo: "/photos/a07-08.jpg" },
-      { id: "l09", title: "Red colour", category: "Colour", photo: "/photos/a07-09.jpg" },
-      { id: "l10", title: "Buzz cut", category: "Fades", photo: "/photos/a07-10.jpg" },
-      { id: "l11", title: "Curtain bangs", category: "Colour", photo: "/photos/a07-11.jpg" },
-      { id: "l12", title: "Pompadour", category: "Fades", photo: "/photos/a07-12.jpg" },
-      { id: "l13", title: "Blonde highlights", category: "Colour", photo: "/photos/a07-13.jpg" },
-      { id: "l14", title: "Boy's cut", category: "Fades", photo: "/photos/a07-14.jpg" },
+      { id: "l01", title: "Textured crop with a soft fade", category: "Fades", photo: photo("lb-01.webp") },
+      { id: "l02", title: "Long balayage waves", category: "Colour", photo: photo("lb-02.webp") },
+      { id: "l03", title: "Skin fade with a sharp line up", category: "Fades", photo: photo("lb-03.webp") },
+      { id: "l04", title: "Glossy chestnut bob", category: "Colour", photo: photo("lb-04.webp") },
+      { id: "l05", title: "Sculpted beard and taper", category: "Beard", photo: photo("lb-05.webp") },
+      { id: "l06", title: "Natural curls shaped with a dry cut", category: "Curls", photo: photo("lb-06.webp") },
+      { id: "l07", title: "Short textured pixie cut", category: "Curls", photo: photo("lb-07.webp") },
+      { id: "l08", title: "Classic side part with natural grey", category: "Fades", photo: photo("lb-08.webp") },
+      { id: "l09", title: "Sleek silk press on long hair", category: "Colour", photo: photo("lb-09.webp") },
+      { id: "l10", title: "Kids cut with a neat side part", category: "Fades", photo: photo("lb-10.webp") },
+      { id: "l11", title: "Copper colour melt in shoulder length hair", category: "Colour", photo: photo("lb-11.webp") },
+      { id: "l12", title: "Slick back with a high fade", category: "Fades", photo: photo("lb-12.webp") },
+      { id: "l13", title: "Layered shag with curtain bangs", category: "Curls", photo: photo("lb-13.webp") },
+      { id: "l14", title: "Loose romantic braids for an event", category: "Curls", photo: photo("lb-14.webp") },
     ],
-    reviews: [
-      { id: "r1", name: "Daniel Okafor", quote: "Best fade in Brooklyn", stars: 5, featured: true, visible: true },
-      { id: "r2", name: "Sofia R.", quote: "My colour has never looked this soft", stars: 5, featured: false, visible: true },
-      { id: "r3", name: "Priya K.", quote: "They actually listen", stars: 5, featured: false, visible: true },
-      { id: "r4", name: "Kwame A.", quote: "Kids cut without the tears", stars: 5, featured: false, visible: true },
-      { id: "r5", name: "Leah M.", quote: "Curls finally done right", stars: 5, featured: false, visible: true },
-      { id: "r6", name: "Tom H.", quote: "Worth every minute", stars: 5, featured: false, visible: true },
-      { id: "r7", name: "Mina L.", quote: "Calm, kind and so skilled", stars: 5, featured: false, visible: true },
-    ],
+    reviews: publicReviews.map((r, i) => ({
+      id: `r${i + 1}`,
+      name: r.name,
+      quote: r.quote,
+      short: r.short,
+      service: r.service,
+      photo: r.photo ? photo(r.photo) : null,
+      stars: 5,
+      featured: r.featured ?? false,
+      visible: true,
+    })),
     content: {
-      heroHeadline: "The art of great hair.",
-      heroSubhead: "Cuts, colour and grooming for every head of hair. Tailored to your texture, your lifestyle and the look you actually want.",
-      mostBookedLine: "Skin fade and beard, 45 min, from ৳6,900",
+      heroHeadline: business.tagline,
+      heroSubhead: business.heroSubhead,
       heroPhoto: "/photos/a09-hero.jpg",
-      aboutText: "Twelve stylists, one open floor. Every visit starts with a real consultation at the mirror — we ask how you actually wear your hair before we pick up the clippers.",
-      whyReasons: [
-        "Real consultation first",
-        "One standard, every head",
-        "Transparent pricing",
-        "Twelve stylists, one floor",
-      ],
-      visitSteps: [
-        "Consultation at the mirror",
-        "The cut / colour",
-        "Wash & finish",
-        "The final mirror check",
-      ],
-      faqs: [
-        { question: "Do you charge by gender?", answer: "No. We price by service, length and time — never by gender. The price on the menu is the price you pay." },
-        { question: "How do I book an appointment?", answer: "Call the studio or book online — send a request and we will confirm your time within the hour." },
-        { question: "Do you take walk-ins?", answer: "Yes — walk-ins are welcome Tue–Sun whenever a chair is free. Booking ahead is the only way to guarantee your stylist and time." },
-        { question: "How long does a colour appointment take?", answer: "A full colour takes about 2 hours and a balayage about 3 hours. Grey blending is around an hour and a gloss refresh about 40 minutes — your stylist confirms the time at the consultation." },
-        { question: "Which products do you use?", answer: "Professional colour and care products, chosen for your hair type. Ask your stylist at the mirror and they will walk you through what is going on your hair and why." },
-        { question: "What is the cancellation policy?", answer: "Free cancellation up to 12 hours before your appointment. Inside 12 hours, call the studio and we will do our best to move you." },
-      ],
-      address: "214 Wythe Ave, Brooklyn, NY 11249",
-      phone: "(718) 555 0147",
-      email: "hi@scissorhair.com",
-      hours: "Tue–Sun, 9 am to 8 pm · Closed Mondays",
+      aboutText: "Twelve stylists, one open floor. Every visit starts with a real consultation at the mirror, so you know the plan and the price before we begin.",
+      whyCards: whyScissor.map((w) => ({ title: w.title, line: w.line, pills: w.pills, photo: w.photo })),
+      visitCards: visitSteps.map((v) => ({ title: v.title, line: v.line, duration: v.duration, photo: v.photo })),
+      faqs: publicFaqs.map((f) => ({ question: f.question, answer: f.answer })),
+      address: business.address,
+      phone: business.phone,
+      email: business.email,
+      hours: business.hoursShort,
     },
     offers: {
       title: "First visit 10% off",
@@ -334,7 +363,7 @@ export function seedAdminData(): AdminData {
     },
     seo: {
       pageTitle: "Scissor | Hair Salon in Brooklyn, Cuts and Colour",
-      metaDescription: "Cuts, colour and grooming for every head of hair. Tailored to your texture, your lifestyle and the look you actually want.",
+      metaDescription: "Scissor is a hair studio in Williamsburg, Brooklyn. Cuts, skin fades, colour and grooming for every head of hair. Book your chair today.",
       ogImage: "/photos/a11-og.jpg",
       showFramerBadge: true,
     },

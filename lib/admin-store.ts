@@ -82,14 +82,14 @@ function requireMinutes(value: unknown, field = "duration"): number {
 }
 
 const BOOKING_STATUSES = ["Confirmed", "Completed", "Pending", "Cancelled", "No-show"];
-const SERVICE_CATEGORIES = ["Cuts", "Colour", "Beard", "Kids"];
+const SERVICE_CATEGORIES = ["Cuts", "Colour", "Grooming", "Care", "Beard", "Kids"];
 
 export function validateService(payload: Record<string, unknown>): void {
   requireString(payload.name, "name");
   requirePrice(payload.price);
   requireMinutes(payload.durationMinutes, "durationMinutes");
   if (payload.category !== undefined && !SERVICE_CATEGORIES.includes(String(payload.category))) {
-    throw bad("category must be Cuts, Colour, Beard or Kids");
+    throw bad("category must be Cuts, Colour, Grooming, Care, Beard or Kids");
   }
 }
 

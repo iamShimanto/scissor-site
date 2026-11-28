@@ -36,9 +36,13 @@ export default function ReviewsList({ data }: { data: AdminData }) {
   }
 
   function makeFeatured(id: string) {
+    // Several reviews can be featured at once — the public switcher cycles
+    // the featured ones (the original cycles four). Toggling, not
+    // single-select, so featuring a second review never unfeatures the first.
+    const target = reviews.find((r) => r.id === id);
     save(
-      reviews.map((r) => ({ ...r, featured: r.id === id })),
-      "Featured review updated",
+      reviews.map((r) => (r.id === id ? { ...r, featured: !r.featured } : r)),
+      target?.featured ? "Review is no longer featured" : "Review is now featured",
     );
   }
 
@@ -98,7 +102,7 @@ export default function ReviewsList({ data }: { data: AdminData }) {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[14px] font-semibold">{r.name}</span>
-                <span className="block truncate text-[13.5px] text-[#78716C]">{r.quote}</span>
+                <span className="block truncate text-[13.5px] text-[#78716C]">{r.short}</span>
               </span>
               <span className="text-right">
                 <span className="block text-[13px] tracking-wide text-[#92745B]">{"★".repeat(r.stars)}</span>

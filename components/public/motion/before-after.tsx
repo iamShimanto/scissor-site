@@ -38,7 +38,7 @@ export function BeforeAfter({
   return (
     <div
       ref={frame}
-      className="relative aspect-[5/4] w-full max-w-[781px] touch-none select-none overflow-hidden rounded-[24px] bg-[#2F2A26]"
+      className="relative aspect-[5/4] w-full max-w-[781px] cursor-ew-resize touch-none select-none overflow-hidden rounded-[24px] bg-[#2F2A26]"
       onPointerDown={(e) => {
         dragging.current = true;
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -95,11 +95,14 @@ export function BeforeAfter({
         aria-hidden="true"
       />
       <div
-        className="absolute top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full bg-white text-base font-semibold text-[#1C1917] shadow-lg"
+        className="absolute top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full border-2 border-white/20 bg-white text-base font-semibold text-[#1C1917] shadow-lg"
         style={{ left: `${split}%` }}
         aria-hidden="true"
       >
-        ↔
+        <span className="flex items-center gap-0.5" aria-hidden="true">
+          <span>‹</span>
+          <span>›</span>
+        </span>
       </div>
     </div>
   );

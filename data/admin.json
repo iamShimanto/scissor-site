@@ -126,7 +126,7 @@
     {
       "id": "b09",
       "customer": "Leah M.",
-      "service": "Long layers",
+      "service": "Long cut and blow dry",
       "stylist": "Jonah Kim",
       "time": "1:00 pm",
       "price": 10650,
@@ -153,7 +153,7 @@
     {
       "id": "b12",
       "customer": "Priya K.",
-      "service": "Long layers",
+      "service": "Long cut and blow dry",
       "stylist": "Ava Laurent",
       "time": "3:00 pm",
       "price": 10650,
@@ -273,7 +273,7 @@
     },
     {
       "id": "s03",
-      "name": "Long layers",
+      "name": "Long cut and blow dry",
       "price": 10650,
       "durationMinutes": 75,
       "category": "Cuts"
@@ -312,6 +312,62 @@
       "price": 6900,
       "durationMinutes": 40,
       "category": "Colour"
+    },
+    {
+      "id": "s10",
+      "name": "Beard sculpt",
+      "price": 4400,
+      "durationMinutes": 30,
+      "category": "Grooming"
+    },
+    {
+      "id": "s11",
+      "name": "Hot towel shave",
+      "price": 6250,
+      "durationMinutes": 40,
+      "category": "Grooming"
+    },
+    {
+      "id": "s12",
+      "name": "Line up and tidy",
+      "price": 3150,
+      "durationMinutes": 20,
+      "category": "Grooming"
+    },
+    {
+      "id": "s13",
+      "name": "Cut and beard",
+      "price": 8750,
+      "durationMinutes": 60,
+      "category": "Grooming"
+    },
+    {
+      "id": "s20",
+      "name": "Gloss treatment",
+      "price": 5650,
+      "durationMinutes": 30,
+      "category": "Care"
+    },
+    {
+      "id": "s21",
+      "name": "Keratin smoothing",
+      "price": 22550,
+      "durationMinutes": 120,
+      "category": "Care"
+    },
+    {
+      "id": "s22",
+      "name": "Scalp ritual",
+      "price": 7500,
+      "durationMinutes": 40,
+      "category": "Care"
+    },
+    {
+      "id": "s23",
+      "name": "Bond repair",
+      "price": 8150,
+      "durationMinutes": 45,
+      "category": "Care"
     }
   ],
   "mostBooked": {
@@ -323,39 +379,43 @@
   "stylists": [
     {
       "id": "st1",
-      "name": "Marcus Reid",
-      "role": "Senior barber",
-      "specialty": "Skin fades and beard sculpts",
-      "rating": 4.9,
-      "todayBookings": 5,
-      "photo": "/photos/a04-marcus.jpg"
-    },
-    {
-      "id": "st2",
       "name": "Priya Shah",
       "role": "Senior stylist",
       "specialty": "Long layers and blow dries",
+      "experience": "9 years",
       "rating": 4.9,
       "todayBookings": 4,
-      "photo": "/photos/a04-priya.jpg"
+      "photo": "/photos/sty-priya.webp"
+    },
+    {
+      "id": "st2",
+      "name": "Jonah Kim",
+      "role": "Barber and stylist",
+      "specialty": "Textured crops and curls",
+      "experience": "7 years",
+      "rating": 4.9,
+      "todayBookings": 3,
+      "photo": "/photos/sty-jonah.webp"
     },
     {
       "id": "st3",
       "name": "Ava Laurent",
       "role": "Colour director",
       "specialty": "Balayage and lived in colour",
+      "experience": "11 years",
       "rating": 4.9,
       "todayBookings": 4,
-      "photo": "/photos/a04-ava.jpg"
+      "photo": "/photos/sty-ava.webp"
     },
     {
       "id": "st4",
-      "name": "Jonah Kim",
-      "role": "Barber and stylist",
-      "specialty": "Textured crops and curls",
+      "name": "Marcus Reid",
+      "role": "Senior barber",
+      "specialty": "Skin fades and beard sculpts",
+      "experience": "12 years",
       "rating": 4.9,
-      "todayBookings": 3,
-      "photo": "/photos/a04-jonah.jpg"
+      "todayBookings": 5,
+      "photo": "/photos/sty-marcus.webp"
     }
   ],
   "customers": [
@@ -398,7 +458,7 @@
     {
       "id": "c5",
       "name": "Leah M.",
-      "lastService": "Long layers",
+      "lastService": "Long cut and blow dry",
       "visits": 1,
       "spend": null,
       "status": "Regular",
@@ -427,171 +487,181 @@
     {
       "id": "t1",
       "title": "From overgrown to sharp",
+      "tab": "Skin fade and beard",
+      "detail": "A low skin fade blended into textured length on top, with the beard shaped to match the jawline.",
       "service": "Skin fade and beard sculpt",
-      "stylist": "Marcus Reid",
+      "stylist": "Marcus, senior barber",
       "minutes": 70,
       "priceLabel": "from ৳6,900",
-      "before": "/photos/a06-case1-before.jpg",
-      "after": "/photos/a06-case1-after.jpg",
+      "before": "/photos/ba1-before.webp",
+      "after": "/photos/ba1-after.webp",
       "active": true
     },
     {
       "id": "t2",
       "title": "Brunette to soft blonde",
-      "service": "Balayage",
-      "stylist": "Priya Shah",
-      "minutes": 180,
-      "priceLabel": "৳27,550",
-      "before": "/photos/a06-case2-before.jpg",
-      "after": "/photos/a06-case2-after.jpg",
+      "tab": "Brunette to soft blonde",
+      "detail": "Hand painted balayage lifted in two sessions, then glossed to a warm honey tone that grows out without harsh lines.",
+      "service": "Balayage and gloss",
+      "stylist": "Ana, colour director",
+      "minutes": 210,
+      "priceLabel": "from ৳27,550",
+      "before": "/photos/ba2-b.webp",
+      "after": "/photos/ba2-a.webp",
       "active": true
     },
     {
       "id": "t3",
-      "title": "Curls, defined",
-      "service": "Long layers",
-      "stylist": "Ava Laurent",
-      "minutes": 75,
-      "priceLabel": "৳10,650",
-      "before": "/photos/a06-case3-before.jpg",
-      "after": "/photos/a06-case3-after.jpg",
-      "active": true
-    },
-    {
-      "id": "t4",
-      "title": "Beard sculpt, sharp",
-      "service": "Beard sculpt",
-      "stylist": "Marcus Reid",
-      "minutes": 45,
+      "title": "Curl reshape",
+      "tab": "Curl reshape",
+      "detail": "A dry cut curl by curl to remove weight and bring back shape, finished with a hydrating treatment.",
+      "service": "Curl cut and treatment",
+      "stylist": "Theo, curl specialist",
+      "minutes": 90,
       "priceLabel": "from ৳6,900",
-      "before": "/photos/a06-case4-before.jpg",
-      "after": "/photos/a06-case4-after.jpg",
+      "before": "/photos/ba3-a.webp",
+      "after": "/photos/ba3-b.webp",
       "active": true
     }
   ],
   "lookbook": [
     {
       "id": "l01",
-      "title": "Grey blending",
+      "title": "Textured crop with a soft fade",
       "category": "Fades",
-      "photo": "/photos/a07-01.jpg"
+      "photo": "/photos/lb-01.webp"
     },
     {
       "id": "l02",
-      "title": "Gloss shine",
+      "title": "Long balayage waves",
       "category": "Colour",
-      "photo": "/photos/a07-02.jpg"
+      "photo": "/photos/lb-02.webp"
     },
     {
       "id": "l03",
-      "title": "Textured top",
+      "title": "Skin fade with a sharp line up",
       "category": "Fades",
-      "photo": "/photos/a07-03.jpg"
+      "photo": "/photos/lb-03.webp"
     },
     {
       "id": "l04",
-      "title": "Low fade",
-      "category": "Fades",
-      "photo": "/photos/a07-04.jpg"
+      "title": "Glossy chestnut bob",
+      "category": "Colour",
+      "photo": "/photos/lb-04.webp"
     },
     {
       "id": "l05",
-      "title": "Curly top",
-      "category": "Curls",
-      "photo": "/photos/a07-05.jpg"
+      "title": "Sculpted beard and taper",
+      "category": "Beard",
+      "photo": "/photos/lb-05.webp"
     },
     {
       "id": "l06",
-      "title": "Blonde bob",
-      "category": "Colour",
-      "photo": "/photos/a07-06.jpg"
+      "title": "Natural curls shaped with a dry cut",
+      "category": "Curls",
+      "photo": "/photos/lb-06.webp"
     },
     {
       "id": "l07",
-      "title": "Hot towel shave",
-      "category": "Beard",
-      "photo": "/photos/a07-07.jpg"
+      "title": "Short textured pixie cut",
+      "category": "Curls",
+      "photo": "/photos/lb-07.webp"
     },
     {
       "id": "l08",
-      "title": "Braids / updo",
-      "category": "Curls",
-      "photo": "/photos/a07-08.jpg"
+      "title": "Classic side part with natural grey",
+      "category": "Fades",
+      "photo": "/photos/lb-08.webp"
     },
     {
       "id": "l09",
-      "title": "Red colour",
+      "title": "Sleek silk press on long hair",
       "category": "Colour",
-      "photo": "/photos/a07-09.jpg"
+      "photo": "/photos/lb-09.webp"
     },
     {
       "id": "l10",
-      "title": "Buzz cut",
+      "title": "Kids cut with a neat side part",
       "category": "Fades",
-      "photo": "/photos/a07-10.jpg"
+      "photo": "/photos/lb-10.webp"
     },
     {
       "id": "l11",
-      "title": "Curtain bangs",
+      "title": "Copper colour melt in shoulder length hair",
       "category": "Colour",
-      "photo": "/photos/a07-11.jpg"
+      "photo": "/photos/lb-11.webp"
     },
     {
       "id": "l12",
-      "title": "Pompadour",
+      "title": "Slick back with a high fade",
       "category": "Fades",
-      "photo": "/photos/a07-12.jpg"
+      "photo": "/photos/lb-12.webp"
     },
     {
       "id": "l13",
-      "title": "Blonde highlights",
-      "category": "Colour",
-      "photo": "/photos/a07-13.jpg"
+      "title": "Layered shag with curtain bangs",
+      "category": "Curls",
+      "photo": "/photos/lb-13.webp"
     },
     {
       "id": "l14",
-      "title": "Boy's cut",
-      "category": "Fades",
-      "photo": "/photos/a07-14.jpg"
+      "title": "Loose romantic braids for an event",
+      "category": "Curls",
+      "photo": "/photos/lb-14.webp"
     }
   ],
   "reviews": [
     {
       "id": "r1",
-      "name": "Daniel Okafor",
-      "quote": "Best fade in Brooklyn",
+      "name": "Sofia Russo",
+      "quote": "Ava listened, mixed, tested and nailed it. My balayage still looks soft three months later.",
+      "short": "My colour has never looked this soft",
+      "service": "Balayage with Ava",
+      "photo": "/photos/rev-sofia.webp",
       "stars": 5,
       "featured": true,
       "visible": true
     },
     {
       "id": "r2",
-      "name": "Sofia R.",
-      "quote": "My colour has never looked this soft",
+      "name": "Kwame Asante",
+      "quote": "My son and I book back to back on Saturdays. Same chairs, same care, and we both walk out happy.",
+      "short": "Kids cut without the tears",
+      "service": "Cut and kids cut",
+      "photo": "/photos/rev-kwame.webp",
       "stars": 5,
-      "featured": false,
+      "featured": true,
       "visible": true
     },
     {
       "id": "r3",
-      "name": "Priya K.",
-      "quote": "They actually listen",
+      "name": "Leah Martin",
+      "quote": "Finally a salon where curly hair is not treated like a problem. Jonah gets my curls right every single time.",
+      "short": "Curls finally done right",
+      "service": "Curl cut with Jonah",
+      "photo": "/photos/rev-leah.webp",
       "stars": 5,
-      "featured": false,
+      "featured": true,
       "visible": true
     },
     {
       "id": "r4",
-      "name": "Kwame A.",
-      "quote": "Kids cut without the tears",
+      "name": "Daniel Okafor",
+      "quote": "I have been to a lot of barbers. Marcus is the first one who asked how I actually wear my hair before picking up the clippers.",
+      "short": "Best fade in Brooklyn",
+      "service": "Skin fade with Marcus",
+      "photo": "/photos/rev-daniel.webp",
       "stars": 5,
-      "featured": false,
+      "featured": true,
       "visible": true
     },
     {
       "id": "r5",
-      "name": "Leah M.",
-      "quote": "Curls finally done right",
+      "name": "Priya K.",
+      "quote": "They actually listen.",
+      "short": "They actually listen",
+      "service": "Long layers with Ava",
+      "photo": null,
       "stars": 5,
       "featured": false,
       "visible": true
@@ -599,7 +669,10 @@
     {
       "id": "r6",
       "name": "Tom H.",
-      "quote": "Worth every minute",
+      "quote": "Worth every minute.",
+      "short": "Worth every minute",
+      "service": "Signature cut with Marcus",
+      "photo": null,
       "stars": 5,
       "featured": false,
       "visible": true
@@ -607,7 +680,10 @@
     {
       "id": "r7",
       "name": "Mina L.",
-      "quote": "Calm, kind and so skilled",
+      "quote": "Calm, kind and so skilled.",
+      "short": "Calm, kind and so skilled",
+      "service": "Gloss refresh with Priya",
+      "photo": null,
       "stars": 5,
       "featured": false,
       "visible": true
@@ -616,45 +692,100 @@
   "content": {
     "heroHeadline": "The art of great hair.",
     "heroSubhead": "Cuts, colour and grooming for every head of hair. Tailored to your texture, your lifestyle and the look you actually want.",
-    "mostBookedLine": "Skin fade and beard, 45 min, from ৳6,900",
     "heroPhoto": "/photos/a09-hero.jpg",
-    "aboutText": "Twelve stylists, one open floor. Every visit starts with a real consultation at the mirror — we ask how you actually wear your hair before we pick up the clippers.",
-    "whyReasons": [
-      "Real consultation first",
-      "One standard, every head",
-      "Transparent pricing",
-      "Twelve stylists, one floor"
+    "aboutText": "Twelve stylists, one open floor. Every visit starts with a real consultation at the mirror, so you know the plan and the price before we begin.",
+    "whyCards": [
+      {
+        "title": "Consultation first",
+        "line": "Every visit starts with ten unhurried minutes at the mirror. We agree on the look, the time and the price before we begin.",
+        "pills": [
+          "Face shape",
+          "Texture check",
+          "Clear pricing"
+        ],
+        "photo": "why-consult.webp"
+      },
+      {
+        "title": "Every hair type, every person",
+        "line": "Fades, coils, fine straight hair or thick curls. Our barbers and colourists train across every texture, so nobody is turned away.",
+        "pills": [
+          "Barbers",
+          "Colourists",
+          "Curl specialists"
+        ],
+        "photo": "why-texture.webp"
+      },
+      {
+        "title": "Products we trust",
+        "line": "Professional, low tox colour and care, matched to your hair and explained so you can keep it looking good at home.",
+        "pills": [
+          "Low tox",
+          "Salon grade",
+          "Cruelty free"
+        ],
+        "photo": "why-products.webp"
+      },
+      {
+        "title": "A calm, open studio",
+        "line": "Natural light, good music and no rush. One open floor where everyone books by the service, never by who they are.",
+        "pills": [
+          "Open floor",
+          "Walk ins",
+          "Free coffee"
+        ],
+        "photo": "why-calm.webp"
+      }
     ],
-    "visitSteps": [
-      "Consultation at the mirror",
-      "The cut / colour",
-      "Wash & finish",
-      "The final mirror check"
+    "visitCards": [
+      {
+        "title": "Book",
+        "line": "Pick a service and a stylist online or by phone. We confirm within the hour.",
+        "duration": "2 minutes",
+        "photo": "vis-book.webp"
+      },
+      {
+        "title": "Consult",
+        "line": "Ten minutes at the mirror to agree on the look, the time and the price.",
+        "duration": "10 minutes",
+        "photo": "vis-consult.webp"
+      },
+      {
+        "title": "Create",
+        "line": "Your stylist gets to work while you relax with a coffee and good music.",
+        "duration": "45 to 180 minutes",
+        "photo": "vis-create.webp"
+      },
+      {
+        "title": "Care",
+        "line": "Leave with a styling tip, the right products and a rebook date that suits you.",
+        "duration": "5 minutes",
+        "photo": "vis-care.webp"
+      }
     ],
     "faqs": [
       {
-        "question": "Do you charge by gender?",
-        "answer": "No. We price by service, length and time — never by gender. The price on the menu is the price you pay."
+        "question": "Do you charge differently for men and women?",
+        "answer": "No. Our prices are set by the service, the length of your hair and the time it takes, never by gender."
       },
       {
         "question": "How do I book an appointment?",
-        "answer": "Call the studio or book online — send a request and we will confirm your time within the hour."
+        "answer": "Call the studio or book online. Pick your service and stylist and we confirm within the hour."
       },
       {
-        "question": "Do you take walk-ins?",
-        "answer": "Yes — walk-ins are welcome Tue–Sun whenever a chair is free. Booking ahead is the only way to guarantee your stylist and time."
+        "question": "Do you take walk ins?",
+        "answer": "Yes, every morning from 9 am until noon, depending on chair availability. Booking ahead is the best way to see your favourite stylist."
       },
       {
         "question": "How long does a colour appointment take?",
-        "answer": "A full colour takes about 2 hours and a balayage about 3 hours. Grey blending is around an hour and a gloss refresh about 40 minutes — your stylist confirms the time at the consultation."
+        "answer": "Most colour services take between one and three hours. Your stylist gives you an exact time at your consultation."
       },
       {
         "question": "Which products do you use?",
-        "answer": "Professional colour and care products, chosen for your hair type. Ask your stylist at the mirror and they will walk you through what is going on your hair and why."
+        "answer": "Professional, low tox colour and care brands that suit every hair type. We always tell you what we use and why."
       },
       {
-        "question": "What is the cancellation policy?",
-        "answer": "Free cancellation up to 12 hours before your appointment. Inside 12 hours, call the studio and we will do our best to move you."
+        "question": "What is your cancellation policy?",
+        "answer": "Please give us 24 hours notice to cancel or move your appointment, so we can offer the chair to someone else."
       }
     ],
     "address": "214 Wythe Ave, Brooklyn, NY 11249",
@@ -683,7 +814,7 @@
   },
   "seo": {
     "pageTitle": "Scissor | Hair Salon in Brooklyn, Cuts and Colour",
-    "metaDescription": "Cuts, colour and grooming for every head of hair. Tailored to your texture, your lifestyle and the look you actually want.",
+    "metaDescription": "Scissor is a hair studio in Williamsburg, Brooklyn. Cuts, skin fades, colour and grooming for every head of hair. Book your chair today.",
     "ogImage": "/photos/a11-og.jpg",
     "showFramerBadge": true
   },

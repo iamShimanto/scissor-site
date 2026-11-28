@@ -6,31 +6,40 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  aboutPage,
   aboutServices,
+  addOns,
   allServicesSubtotal,
   boardCount,
   business,
+  care,
+  careSubtotal,
   colour,
   colourSubtotal,
   cuts,
   cutsSubtotal,
   danielSpend,
   faqs,
+  grooming,
+  groomingSubtotal,
   lookbook,
   mostBooked,
   pendingRequests,
+  reviewPills,
   reviews,
+  serviceCategoryMeta,
   stylistToday,
   stylistTodayTotal,
   stylists,
   todayBookings,
   todayRevenue,
+  transformationCases,
   visitSteps,
   weekRevenue,
   weekRevenueTotal,
   whyScissor,
 } from "../lib/data.ts";
-import { heroPhotos, heroRotation } from "../lib/photos.ts";
+import { heroPhotos, heroRotation, photo } from "../lib/photos.ts";
 import { taka, toBdt } from "../lib/money.ts";
 
 const sum = (ns: number[]) => ns.reduce((a, b) => a + b, 0);
@@ -45,9 +54,13 @@ test("2 · Colour 17550+27550+9400+6900 = ৳61,400", () => {
   assert.equal(colourSubtotal, 61400);
 });
 
-test("3 · All services 28850+61400 = ৳90,250", () => {
-  assert.equal(allServicesSubtotal, 90250);
-  assert.equal(cuts.length + colour.length, 8);
+test("3 · All 16 services 28850+61400+22550+43850 = ৳156,650", () => {
+  assert.equal(cutsSubtotal, 28850);
+  assert.equal(colourSubtotal, 61400);
+  assert.equal(groomingSubtotal, 22550);
+  assert.equal(careSubtotal, 43850);
+  assert.equal(allServicesSubtotal, 156650);
+  assert.equal(cuts.length + colour.length + grooming.length + care.length, 16);
 });
 
 test("4 · Today bookings 7+5+4+1+1 = 18", () => {
@@ -90,12 +103,12 @@ test("9 · FAQ = 6", () => {
   );
 });
 
-test("10 · Why 4 / Visit 4 / Reviewers 7 / Featured stylists 4", () => {
+test("10 · Why 4 / Visit 4 / Reviewers 7 (4 featured cycle) / Featured stylists 4", () => {
   assert.equal(whyScissor.length, 4);
   assert.equal(visitSteps.length, 4);
   assert.equal(reviews.length, 7);
   assert.equal(stylists.length, 4);
-  assert.equal(reviews.filter((r) => r.featured).length, 1);
+  assert.equal(reviews.filter((r) => r.featured).length, 4);
   assert.equal(business.rating, 4.9);
 });
 
@@ -121,9 +134,13 @@ test("placeholder phone kept verbatim", () => {
   assert.equal(business.phone, "(718) 555 0147");
 });
 
-test("hero crossfade — 3 photos, order 1→3→2", () => {
+test("hero crossfade — 3 photos, order blow-dry → floor → fade", () => {
   assert.equal(heroPhotos.length, 3);
-  assert.deepEqual(heroRotation, [0, 2, 1]);
+  assert.deepEqual(heroRotation, [0, 1, 2]);
+  assert.deepEqual(
+    heroPhotos.map((p) => p.stem),
+    ["h1-blowdry.webp", "h2-floor.webp", "h3-fade.webp"],
+  );
   assert.equal(new Set(heroPhotos.map((p) => p.stem)).size, 3);
 });
 
@@ -140,51 +157,171 @@ test("stylists carry the original's real titles + specialties", () => {
   );
 });
 
-// Accordion (PUB-03): 5 cards in order, each with a real cover photo on
-// disk — a missing photo would leave a card with no image to cover with.
+// Accordion (PUB-03): 5 cards in order, Balayage (index 2) open by
+// default, each with a real cover photo on disk — a missing photo would
+// leave a card with no image to cover with.
 test("accordion — 5 services in order, each with a cover photo file", () => {
   assert.deepEqual(
     aboutServices.map((s) => s.name),
-    ["Curls", "Fades", "Colour", "Beard", "Kids"],
+    ["Skin fade", "Curls", "Balayage", "Beard", "Long layers"],
   );
   const repo = fileURLToPath(new URL("..", import.meta.url));
   for (const service of aboutServices) {
     assert.ok(service.line.length > 0, `${service.name} needs a line`);
     assert.ok(
-      existsSync(join(repo, "public", "photos", `${service.photo}.jpg`)),
-      `missing cover photo public/photos/${service.photo}.jpg`,
+      existsSync(join(repo, "public", "photos", photo(service.photo).replace("/photos/", ""))),
+      `missing cover photo public${photo(service.photo)}`,
     );
   }
 });
 
 // Hero rotator: the 3 photos must be high-res enough for a full-bleed
 // 1440px hero — the old 600–800px files looked soft and were replaced
-// with ~1920px versions (same subjects, same order).
+// with the original's own 2752px files (same subjects, same order).
 test("hero photos are at least 1600px wide", async () => {
   const { readFile } = await import("node:fs/promises");
   for (const { stem } of heroPhotos) {
-    const buf = await readFile(join(fileURLToPath(new URL("..", import.meta.url)), "public", "photos", `${stem}.jpg`));
+    const buf = await readFile(join(fileURLToPath(new URL("..", import.meta.url)), "public", "photos", stem));
+    assert.equal(buf.subarray(0, 4).toString(), "RIFF", `${stem} is not a RIFF file`);
+    assert.equal(buf.subarray(8, 12).toString(), "WEBP", `${stem} is not WebP`);
+    const chunk = buf.subarray(12, 16).toString();
     let w = 0;
-    for (let i = 0; i < buf.length - 9; i++) {
-      if (buf[i] === 0xff && (buf[i + 1] === 0xc0 || buf[i + 1] === 0xc2)) {
-        w = buf.readUInt16BE(i + 7);
-        break;
-      }
+    if (chunk === "VP8X") {
+      // Extended: canvas width − 1, 24-bit LE at offset 24.
+      w = buf.readUIntLE(24, 3) + 1;
+    } else if (chunk === "VP8L") {
+      // Lossless: width − 1, low 14 bits of the LE uint32 at offset 21.
+      w = (buf.readUInt32LE(21) & 0x3fff) + 1;
+    } else if (chunk === "VP8 ") {
+      // Lossy: width, 14 bits LE at offset 26.
+      w = buf.readUInt16LE(26) & 0x3fff;
+    } else {
+      throw new Error(`${stem} has an unknown WebP chunk ${chunk}`);
     }
-    assert.ok(w >= 1600, `${stem}.jpg is only ${w}px wide`);
+    assert.ok(w >= 1600, `${stem} is only ${w}px wide`);
   }
 });
 
 // BDT conversion (Sir's decision, 28 Nov 2026): original USD × $1 = ৳125.30,
 // rounded to the nearest ৳50. The subtotals are the SUMS of the rounded
-// line items — Cuts ৳28,850 and all-8 ৳90,250, not the unrounded-sum
+// line items — Cuts ৳28,850 and all-16 ৳156,650, not the unrounded-sum
 // roundings 28,800 / 90,200.
 test("BDT conversion table — $1 = ৳125.30, nearest ৳50", () => {
   assert.deepEqual(
     [45, 65, 85, 35, 140, 220, 75, 55].map(toBdt),
     [5650, 8150, 10650, 4400, 17550, 27550, 9400, 6900],
   );
+  assert.deepEqual(
+    [35, 50, 25, 70, 45, 180, 60, 65].map(toBdt),
+    [4400, 6250, 3150, 8750, 5650, 22550, 7500, 8150],
+  );
   assert.equal(taka(5650), "৳5,650");
   assert.equal(taka(1060050), "৳1,060,050");
-  assert.equal(taka(90250), "৳90,250");
+  assert.equal(taka(156650), "৳156,650");
+});
+
+// Research locks (research-original.md): the original's exact copy that
+// the components render — if any of these change, the clone drifts.
+test("research — service categories, chips, intros, covers", () => {
+  assert.deepEqual(Object.keys(serviceCategoryMeta), ["Cuts", "Colour", "Grooming", "Care"]);
+  assert.deepEqual(serviceCategoryMeta.Cuts.chips, ["Fades", "Crops", "Long layers"]);
+  assert.deepEqual(serviceCategoryMeta.Colour.chips, ["Balayage", "Gloss", "Grey blending"]);
+  assert.deepEqual(serviceCategoryMeta.Grooming.chips, ["Beard", "Shave", "Line up"]);
+  assert.deepEqual(serviceCategoryMeta.Care.chips, ["Gloss", "Keratin", "Scalp"]);
+  assert.equal(serviceCategoryMeta.Cuts.photo, "cov-cuts.webp");
+  assert.equal(serviceCategoryMeta.Colour.photo, "cov-colour.webp");
+  assert.equal(serviceCategoryMeta.Grooming.photo, "cov-grooming.webp");
+  assert.equal(serviceCategoryMeta.Care.photo, "cov-care.webp");
+  assert.equal(
+    cuts.find((s) => s.name === "Long cut and blow dry")?.description,
+    "For hair past the shoulders, shaped and finished with a round brush.",
+  );
+});
+
+test("research — reviews: Sofia first, 4 featured, 7 pills in DOM order", () => {
+  assert.deepEqual(
+    reviews.filter((r) => r.featured).map((r) => r.name),
+    ["Sofia Russo", "Kwame Asante", "Leah Martin", "Daniel Okafor"],
+  );
+  assert.equal(reviews.length, 7);
+  assert.deepEqual(
+    reviewPills.map((p) => p.name),
+    ["Daniel O.", "Sofia R.", "Priya K.", "Kwame A.", "Leah M.", "Tom H.", "Mina L."],
+  );
+  assert.equal(reviewPills[0].title, "Best fade in Brooklyn");
+  assert.equal(
+    reviews.find((r) => r.name === "Sofia Russo")?.quote,
+    "Ava listened, mixed, tested and nailed it. My balayage still looks soft three months later.",
+  );
+});
+
+test("research — transformations: 3 cases, exact times + stylist credits", () => {
+  assert.deepEqual(
+    transformationCases.map((c) => [c.tab, c.time, c.stylist]),
+    [
+      ["Skin fade and beard", "70 min", "Marcus, senior barber"],
+      ["Brunette to soft blonde", "3 hrs 30 min", "Ana, colour director"],
+      ["Curl reshape", "90 min", "Theo, curl specialist"],
+    ],
+  );
+  assert.equal(transformationCases[1].before, "ba2-b.webp");
+  assert.equal(transformationCases[1].after, "ba2-a.webp");
+  assert.equal(transformationCases[2].before, "ba3-a.webp");
+  assert.equal(transformationCases[2].after, "ba3-b.webp");
+});
+
+test("research — lookbook: 14 exact labels in DOM order", () => {
+  assert.deepEqual(
+    lookbook.map((l) => l.label),
+    [
+      "Textured crop with a soft fade",
+      "Long balayage waves",
+      "Skin fade with a sharp line up",
+      "Glossy chestnut bob",
+      "Sculpted beard and taper",
+      "Natural curls shaped with a dry cut",
+      "Short textured pixie cut",
+      "Classic side part with natural grey",
+      "Sleek silk press on long hair",
+      "Kids cut with a neat side part",
+      "Copper colour melt in shoulder length hair",
+      "Slick back with a high fade",
+      "Layered shag with curtain bangs",
+      "Loose romantic braids for an event",
+    ],
+  );
+});
+
+test("research — about page: Nadia, 4 promises, 5 space photos", () => {
+  assert.equal(aboutPage.founderSignoff, "Nadia Clarke, founder");
+  assert.equal(aboutPage.promises.length, 4);
+  assert.deepEqual(
+    aboutPage.promises.map((p) => p.title),
+    [
+      "Priced by time, never by gender",
+      "Consultation first",
+      "Every texture, every person",
+      "Care beyond the chair",
+    ],
+  );
+  assert.deepEqual(
+    aboutPage.spacePhotos.map((p) => p.label),
+    ["The barber floor", "The colour bar", "Wash lounge", "Product shelf", "Reception"],
+  );
+  assert.equal(aboutPage.heroPhoto, "ab-hero.webp");
+});
+
+test("research — add-ons: 6, /services only", () => {
+  assert.equal(addOns.length, 6);
+  assert.deepEqual(
+    addOns.map((a) => [a.name, a.price]),
+    [
+      ["Scalp massage", 1900],
+      ["Gloss top up", 3150],
+      ["Beard oil finish", 1250],
+      ["Brow tidy", 1500],
+      ["Deep condition", 2500],
+      ["Hair design", 1900],
+    ],
+  );
 });

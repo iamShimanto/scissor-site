@@ -1,143 +1,125 @@
 "use client";
 
-import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import Image from "next/image";
-import { useRef, useState } from "react";
-import { lookbook } from "@/lib/data";
+import { useEffect, useRef, useState } from "react";
+import type { SiteData } from "@/lib/site-data";
 import { photo } from "@/lib/photos";
 import { Eyebrow, Reveal } from "./motion/reveal";
 import { ScrubHeading } from "./motion/scrub-heading";
 
-// Lookbook (PUB-10): 14 looks in the archive, 5–6 visible at once in a
-// fan arc. Scroll-driven, NOT hover (ANIMATION-TIMINGS.md §5): ~0.5 page
-// of scroll advances the fan ~1 card. Centre card 0° and highest;
-// ±1 card ±2–3° and ~70–90px lower; ±2 ±4–5° ~150px lower;
-// ±3 ±6–8° ~200px lower. The 6th card peeks past the right edge —
-// intentional, per the board. On mobile the fan becomes a horizontal
-// swipe row (MOB-01 shows the lookbook one-up).
-const VISIBLE = 6;
+// Lookbook (research §1.09): 14 looks in a horizontal scroll/drag
+// strip — "Scroll to flip through the latest work." The fan is driven by
+// the strip's own scroll position: the card at the strip's visible centre
+// is largest and front-most (320×439, ~0° rotation, scale ~1.00); cards
+// shrink and rotate toward both edges (down to ~202×248, scale ~0.49,
+// rotation ~±7°), fanning out past the viewport on both sides. No
+// counter text anywhere; "Book your look" sits beside the heading and
+// goes to tel:.
+const CARD_W = 320;
+const CARD_H = 439;
+const PITCH = 280; // cards overlap by 40 px
+const MAX_ROTATE = 7;
+const MIN_SCALE = 0.49;
 
-function fanStyle(offset: number): { rotate: number; y: number } {
+function fanFor(offset: number): { rotate: number; scale: number; y: number } {
   const abs = Math.abs(offset);
-  if (abs === 0) return { rotate: 0, y: 0 };
-  // Angles are TOTALS per card position, not per-step multipliers —
-  // the spec reads "±2 ±4–5°", "±3 ±6–8°" (verify 2026-11-28: the old
-  // offset * 4.5 / offset * 7 gave ±9° / ±21°, far steeper than the board).
-  if (abs === 1) return { rotate: Math.sign(offset) * 2.5, y: 80 };
-  if (abs === 2) return { rotate: Math.sign(offset) * 4.5, y: 150 };
-  return { rotate: Math.sign(offset) * 7, y: 200 };
+  return {
+    rotate: Math.max(-MAX_ROTATE, Math.min(MAX_ROTATE, offset * 2.5)),
+    scale: Math.max(MIN_SCALE, 1 - abs * 0.17),
+    y: Math.min(abs, 3) * 65,
+  };
 }
 
-export function Lookbook() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  const [centre, setCentre] = useState(2);
+export function Lookbook({ lookbook }: { lookbook: SiteData["lookbook"] }) {
+  const strip = useRef<HTMLDivElement>(null);
+  const [scrollLeft, setScrollLeft] = useState(0);
+  const [stripWidth, setStripWidth] = useState(1440);
+  const ticking = useRef(false);
 
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
-    const next = Math.min(
-      lookbook.length - 1,
-      Math.max(0, Math.round(v * (lookbook.length - 1))),
-    );
-    setCentre((c) => (c === next ? c : next));
-  });
+  useEffect(() => {
+    const el = strip.current;
+    if (!el) return;
+    const measure = () => setStripWidth(el.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
-  // Window of 6 around the centre, clamped to the archive ends.
-  const start = Math.min(Math.max(0, centre - 2), lookbook.length - VISIBLE);
-  const window = lookbook.slice(start, start + VISIBLE);
-  const centreInWindow = centre - start;
+  const onScroll = () => {
+    if (ticking.current) return;
+    ticking.current = true;
+    requestAnimationFrame(() => {
+      ticking.current = false;
+      if (strip.current) setScrollLeft(strip.current.scrollLeft);
+    });
+  };
+
+  const visibleCentre = scrollLeft + stripWidth / 2;
 
   return (
-    <section id="lookbook" className="overflow-hidden bg-[#F7F5F0]">
-      <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-28">
+    <section id="lookbook" className="overflow-hidden bg-[#F7F5F0] scroll-mt-[120px]">
+      <div className="mx-auto max-w-[1440px] px-5 pt-24 md:px-10 md:pt-28">
         <Reveal>
           <Eyebrow index="09" label="Lookbook" />
         </Reveal>
-        <ScrubHeading
-          lines={["Fresh from", "tan:the chair."]}
-          className="mt-6 text-[40px] font-extrabold leading-[1.08] tracking-tight md:text-[56px]"
-        />
-        <Reveal delay={0.1}>
-          <p className="mt-4 text-lg text-[#78716C]">14 looks — drag / scroll</p>
-        </Reveal>
-      </div>
-
-      {/* Mobile: swipe row */}
-      <div className="flex gap-4 overflow-x-auto px-5 pb-10 [scroll-snap-type:x_mandatory] md:hidden">
-        {lookbook.map((look) => (
-          <div
-            key={look.stem}
-            className="relative aspect-[3/4] w-[78vw] shrink-0 snap-center overflow-hidden rounded-[24px]"
-          >
-            <Image
-              src={photo(look.stem)}
-              alt={look.label}
-              fill
-              sizes="78vw"
-              className="object-cover"
-            />
-            <span className="absolute bottom-3 left-3 rounded-full bg-[#2F2A26]/85 px-3 py-1 text-xs font-semibold text-white">
-              {look.label}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      {/* Desktop: scroll-driven fan arc */}
-      <div ref={ref} className="relative hidden h-[560px] md:block" aria-label="Lookbook fan">
-        <div className="absolute left-1/2 top-0 flex -translate-x-1/2 items-start">
-          {window.map((look, i) => {
-            const offset = i - centreInWindow;
-            const { rotate, y } = fanStyle(offset);
-            return (
-              <motion.div
-                key={look.stem}
-                className="relative aspect-[3/4] w-[240px] shrink-0 overflow-hidden rounded-[24px] shadow-lg lg:w-[280px]"
-                style={{ marginLeft: i === 0 ? 0 : -64, zIndex: 10 - Math.abs(offset) }}
-                animate={{ rotate, y }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-              >
-                <Image
-                  src={photo(look.stem)}
-                  alt={look.label}
-                  fill
-                  sizes="280px"
-                  className="object-cover"
-                />
-                {offset === 0 && (
-                  <span className="absolute bottom-3 left-3 rounded-full bg-[#2F2A26]/85 px-3 py-1 text-xs font-semibold text-white">
-                    {look.label}
-                  </span>
-                )}
-              </motion.div>
-            );
-          })}
+        <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
+          <ScrubHeading
+            lines={["Fresh from", "tan:the chair."]}
+            className="text-[40px] font-extrabold leading-[1.08] tracking-tight md:text-[56px]"
+          />
+          <Reveal delay={0.1}>
+            <a
+              href="tel:+17185550147"
+              className="btn-wipe btn-wipe-dark flex h-[50px] w-fit items-center px-7 text-[15px] font-semibold"
+            >
+              Book your look →
+            </a>
+          </Reveal>
         </div>
-      </div>
-
-      <div className="mx-auto max-w-[1440px] px-5 pb-24 md:px-10 md:pb-28">
-        <Reveal>
-          <p className="text-sm text-[#78716C]">
-            6th look peeks past the right edge — intentional, scroll to see it.
-          </p>
-          <p className="mt-1 text-sm text-[#78716C]">
-            14 looks in the full gallery — {VISIBLE} shown here. Tap any look to book it.
-          </p>
-          <button
-            type="button"
-            onClick={() =>
-              setCentre((c) => (c + 1) % lookbook.length)
-            }
-            className="btn-wipe btn-wipe-dark mt-6 flex h-11 w-fit items-center rounded-full px-6 text-[15px] font-semibold"
-          >
-            See all 14 looks →
-          </button>
-          <p className="mt-3 text-sm text-[#A8A29E]">
-            Showing look {centre + 1} of 14 — {lookbook[centre].label}
+        <Reveal delay={0.1}>
+          <p className="mt-4 max-w-[640px] text-lg leading-relaxed text-[#78716C]">
+            A rolling look at recent cuts, colour and grooming from our floor. Scroll to flip
+            through the latest work.
           </p>
         </Reveal>
+      </div>
+
+      {/* Fan strip — horizontally scrollable; the fan follows the scroll. */}
+      <div
+        ref={strip}
+        onScroll={onScroll}
+        className="mt-12 flex h-[650px] cursor-grab items-start overflow-x-auto pb-4 active:cursor-grabbing"
+        aria-label="Lookbook — scroll to flip through the latest work"
+      >
+        {lookbook.map((look, i) => {
+          const cardCentre = i * PITCH + CARD_W / 2;
+          const offset = (cardCentre - visibleCentre) / CARD_W;
+          const { rotate, scale, y } = fanFor(offset);
+          return (
+            <div
+              key={look.stem}
+              className="relative shrink-0 overflow-hidden rounded-[24px] shadow-lg"
+              style={{
+                width: CARD_W,
+                height: CARD_H,
+                marginLeft: i === 0 ? 0 : PITCH - CARD_W,
+                transform: `translateY(${y}px) rotate(${rotate}deg) scale(${scale})`,
+                transformOrigin: "top center",
+                zIndex: 10 - Math.min(9, Math.round(Math.abs(offset))),
+              }}
+            >
+              <Image
+                src={photo(look.stem)}
+                alt={look.label}
+                fill
+                sizes="320px"
+                className="object-cover"
+                draggable={false}
+              />
+            </div>
+          );
+        })}
       </div>
     </section>
   );

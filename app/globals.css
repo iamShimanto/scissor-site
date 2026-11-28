@@ -72,6 +72,8 @@ body {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  /* The original's buttons are essentially rectangular — 2 px radius. */
+  border-radius: 2px;
   transition: color 0.5s ease, border-color 0.5s ease;
 }
 
@@ -113,6 +115,37 @@ body {
 
 .btn-wipe-light:hover {
   color: #fff;
+}
+
+/* White primary — the hero's "Book a chair" on the photo. */
+.btn-wipe-white {
+  background: #fff;
+  color: #1c1917;
+}
+
+.btn-wipe-white::before {
+  background: #111111;
+}
+
+.btn-wipe-white:hover {
+  color: #fff;
+}
+
+/* Ghost outline — the hero's "Explore services" on the photo: transparent
+   with a white border; the wipe fills white and the text turns dark. */
+.btn-wipe-ghost {
+  background: transparent;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  color: #fff;
+}
+
+.btn-wipe-ghost::before {
+  background: #fff;
+}
+
+.btn-wipe-ghost:hover {
+  color: #1c1917;
+  border-color: #fff;
 }
 
 .btn-wipe-outline {
