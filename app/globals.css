@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #f7f5f0;
+  --color-dark: #2f2a26;
+  --color-tan: #92745b;
+  --color-taupe: #c1b3a6;
+  --color-ink: #1c1917;
+  --color-muted: #78716c;
+  --color-faint: #a8a29e;
+  --color-border: #e7e0d6;
+  --color-card: #ffffff;
+  --color-card-warm: #fffcf8;
+  --color-black: #111111;
+  --color-success: #16a34a;
+  --color-success-soft: #dcfce7;
+  --color-warning: #d97706;
+  --color-warning-soft: #fef3c7;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fee2e2;
+  --color-info: #0284c7;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+}
+
+body {
+  background: #f7f5f0;
+  color: #1c1917;
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: #92745b;
+  color: #fff;
+}
+
+/* Marquees (ANIMATION-TIMINGS.md §4): linear left loop. The track holds
+   two copies of the items, so -50% is a seamless loop. */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  animation-name: marquee;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.marquee-pause:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Button hover — fill-wipe bottom-to-top, 0.5s (ANIMATION-TIMINGS.md §9).
+   Primary fills tan; outline fills dark; text flips to white. */
+.btn-wipe {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color 0.5s ease, border-color 0.5s ease;
+}
+
+.btn-wipe::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.5s ease;
+}
+
+.btn-wipe:hover::before {
+  transform: scaleY(1);
+}
+
+.btn-wipe-dark {
+  background: #111111;
+  color: #fff;
+}
+
+.btn-wipe-dark::before {
+  background: #92745b;
+}
+
+.btn-wipe-dark:hover {
+  color: #fff;
+}
+
+.btn-wipe-light {
+  background: #f7f5f0;
+  color: #1c1917;
+}
+
+.btn-wipe-light::before {
+  background: #111111;
+}
+
+.btn-wipe-light:hover {
+  color: #fff;
+}
+
+.btn-wipe-outline {
+  background: #fff;
+  border: 1px solid #e7e0d6;
+  color: #1c1917;
+}
+
+.btn-wipe-outline::before {
+  background: #111111;
+}
+
+.btn-wipe-outline:hover {
+  color: #fff;
+  border-color: #111111;
+}
