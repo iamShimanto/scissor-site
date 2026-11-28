@@ -20,6 +20,8 @@
   --color-danger-soft: #fee2e2;
   --color-info: #0284c7;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-general: var(--font-general-sans), ui-sans-serif, system-ui,
+    sans-serif;
 }
 
 html {
@@ -115,6 +117,39 @@ body {
 
 .btn-wipe-light:hover {
   color: #fff;
+}
+
+/* Cream primary — the Visit section's "Book a chair" (text #302C28, not
+   the #1C1917 of .btn-wipe-light). */
+.btn-wipe-cream {
+  background: #f7f5f0;
+  color: #302c28;
+}
+
+.btn-wipe-cream::before {
+  background: #111111;
+}
+
+.btn-wipe-cream:hover {
+  color: #fff;
+}
+
+/* Dark outline — the Lookbook section's "Book your look" (transparent bg,
+   1px dark border; fills dark on hover, text flips to cream). Named
+   -dark because the plain .btn-wipe-outline below is the site's white
+   outline button (booking, stylist pages) — do not merge them. */
+.btn-wipe-outline-dark {
+  background: transparent;
+  border: 1px solid #302c28;
+  color: #302c28;
+}
+
+.btn-wipe-outline-dark::before {
+  background: #302c28;
+}
+
+.btn-wipe-outline-dark:hover {
+  color: #f7f5f0;
 }
 
 /* White primary — the hero's "Book a chair" on the photo. */

@@ -1,125 +1,215 @@
 "use client";
 
 import Image from "next/image";
+import {
+  interpolate,
+  motion,
+  useMotionValue,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import type { SiteData } from "@/lib/site-data";
 import { photo } from "@/lib/photos";
 import { Eyebrow, Reveal } from "./motion/reveal";
 import { ScrubHeading } from "./motion/scrub-heading";
 
-// Lookbook (research §1.09): 14 looks in a horizontal scroll/drag
-// strip — "Scroll to flip through the latest work." The fan is driven by
-// the strip's own scroll position: the card at the strip's visible centre
-// is largest and front-most (320×439, ~0° rotation, scale ~1.00); cards
-// shrink and rotate toward both edges (down to ~202×248, scale ~0.49,
-// rotation ~±7°), fanning out past the viewport on both sides. No
-// counter text anywhere; "Book your look" sits beside the heading and
-// goes to tel:.
-const CARD_W = 320;
-const CARD_H = 439;
-const PITCH = 280; // cards overlap by 40 px
-const MAX_ROTATE = 7;
-const MIN_SCALE = 0.49;
+// Lookbook (measured live from the original 28 Nov 2026, 1440px + 390px):
+// a 3922px section (100vh + 3022px) on #E5D9CA. The header scrolls
+// normally; below it a fan of 14 square-corner photos is pinned by a
+// sticky strip (top 243px desktop / 368px mobile) while the PAGE scroll
+// turns the wheel — the fan is NOT strip-scroll driven. Each photo is
+// 320×440 (desktop) / 99×138 (mobile); adjacent centres are 295px / 111px
+// apart, so the photos overlap with no gaps. Rotation is 2.4° per step
+// (capped ±14°), scale 1 − 0.11·|offset| (floor 0.5), and the photos drop
+// along an arc (y-curve below). The wheel centre c goes 0 → 13 over the
+// pin; photos wrap around the ring (offset in [−7, 7)) so the fan is
+// endless. z-index falls 10 per step from the centre photo.
+// Wheel keyframes: page-scroll progress (0 at the section top, 1 at the
+// end of the pin) → wheel centre c. y-curves: the bbox-top drop in px for
+// |offset| 0..6 (desktop, then mobile).
+const WHEEL_P = [
+  0, 0.11, 0.176, 0.243, 0.309, 0.375, 0.441, 0.508, 0.574, 0.64, 0.706,
+  0.773, 0.839, 0.905, 0.971, 1,
+];
+const WHEEL_C = [
+  0, 0.04, 0.846, 1.79, 2.75, 3.71, 4.67, 5.63, 6.6, 7.56, 8.52, 9.49,
+  10.45, 11.41, 12.39, 13,
+];
+const WHEEL = interpolate(WHEEL_P, WHEEL_C);
+const Y_DESK = [0, 53, 128, 224, 342, 369, 368];
+const Y_MOB = [0, 16, 38, 66, 101, 109, 108];
 
-function fanFor(offset: number): { rotate: number; scale: number; y: number } {
-  const abs = Math.abs(offset);
+function yCurve(absO: number, curve: number[]): number {
+  const last = curve.length - 1;
+  const clamped = Math.min(absO, last);
+  const i = Math.min(Math.floor(clamped), last - 1);
+  const f = clamped - i;
+  return curve[i] + (curve[i + 1] - curve[i]) * f;
+}
+
+function photoGeometry(index: number, c: number, isDesktop: boolean) {
+  const W = isDesktop ? 320 : 99;
+  const H = isDesktop ? 440 : 138;
+  const PITCH = isDesktop ? 295 : 111;
+  const centreX =
+    (typeof window !== "undefined" ? window.innerWidth : 1440) / 2;
+  let o = index - c;
+  while (o < -7) o += 14;
+  while (o >= 7) o -= 14;
+  const rotate = Math.max(-14, Math.min(14, o * 2.4));
+  const scale = Math.max(0.5, 1 - Math.abs(o) * 0.11);
+  const y = yCurve(Math.abs(o), isDesktop ? Y_DESK : Y_MOB);
+  const rad = (Math.abs(rotate) * Math.PI) / 180;
+  const bboxW = (W * Math.cos(rad) + H * Math.sin(rad)) * scale;
+  const bboxH = (W * Math.sin(rad) + H * Math.cos(rad)) * scale;
+  // Position by bbox centre: the rendered photo lands exactly where the
+  // original's does, whatever transform origin the original used.
+  const cx = centreX + PITCH * o;
+  const cy = y + bboxH / 2;
   return {
-    rotate: Math.max(-MAX_ROTATE, Math.min(MAX_ROTATE, offset * 2.5)),
-    scale: Math.max(MIN_SCALE, 1 - abs * 0.17),
-    y: Math.min(abs, 3) * 65,
+    left: cx - W / 2,
+    top: cy - H / 2,
+    rotate,
+    scale,
+    zIndex: 100 - Math.round(Math.abs(o)) * 10,
   };
 }
 
-export function Lookbook({ lookbook }: { lookbook: SiteData["lookbook"] }) {
-  const strip = useRef<HTMLDivElement>(null);
-  const [scrollLeft, setScrollLeft] = useState(0);
-  const [stripWidth, setStripWidth] = useState(1440);
-  const ticking = useRef(false);
-
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = useState(false);
+  // Initialise from matchMedia on the client so the fan geometry is right
+  // from the first frame, before the effect runs.
+  const isDesktopMV = useMotionValue(
+    typeof window !== "undefined" &&
+      window.matchMedia("(min-width: 768px)").matches
+      ? 1
+      : 0,
+  );
   useEffect(() => {
-    const el = strip.current;
-    if (!el) return;
-    const measure = () => setStripWidth(el.clientWidth);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+    const mq = window.matchMedia("(min-width: 768px)");
+    const apply = () => {
+      setIsDesktop(mq.matches);
+      isDesktopMV.set(mq.matches ? 1 : 0);
+    };
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, [isDesktopMV]);
+  return { isDesktop, isDesktopMV };
+}
 
-  const onScroll = () => {
-    if (ticking.current) return;
-    ticking.current = true;
-    requestAnimationFrame(() => {
-      ticking.current = false;
-      if (strip.current) setScrollLeft(strip.current.scrollLeft);
-    });
-  };
-
-  const visibleCentre = scrollLeft + stripWidth / 2;
+function LookPhoto({
+  look,
+  index,
+  wheelProgress,
+  isDesktopMV,
+}: {
+  look: SiteData["lookbook"][number];
+  index: number;
+  wheelProgress: MotionValue<number>;
+  isDesktopMV: MotionValue<number>;
+}) {
+  const left = useTransform([wheelProgress, isDesktopMV], ([p, d]: number[]) => {
+    return photoGeometry(index, WHEEL(p), d === 1).left;
+  });
+  const top = useTransform([wheelProgress, isDesktopMV], ([p, d]: number[]) => {
+    return photoGeometry(index, WHEEL(p), d === 1).top;
+  });
+  const rotate = useTransform([wheelProgress, isDesktopMV], ([p, d]: number[]) => {
+    return photoGeometry(index, WHEEL(p), d === 1).rotate;
+  });
+  const scale = useTransform([wheelProgress, isDesktopMV], ([p, d]: number[]) => {
+    return photoGeometry(index, WHEEL(p), d === 1).scale;
+  });
+  const zIndex = useTransform([wheelProgress, isDesktopMV], ([p, d]: number[]) => {
+    return photoGeometry(index, WHEEL(p), d === 1).zIndex;
+  });
 
   return (
-    <section id="lookbook" className="overflow-hidden bg-[#F7F5F0] scroll-mt-[120px]">
-      <div className="mx-auto max-w-[1440px] px-5 pt-24 md:px-10 md:pt-28">
-        <Reveal>
-          <Eyebrow index="09" label="Lookbook" />
-        </Reveal>
-        <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
-          <ScrubHeading
-            lines={["Fresh from", "tan:the chair."]}
-            className="text-[40px] font-extrabold leading-[1.08] tracking-tight md:text-[56px]"
-          />
-          <Reveal delay={0.1}>
-            <a
-              href="tel:+17185550147"
-              className="btn-wipe btn-wipe-dark flex h-[50px] w-fit items-center px-7 text-[15px] font-semibold"
-            >
-              Book your look →
-            </a>
-          </Reveal>
-        </div>
-        <Reveal delay={0.1}>
-          <p className="mt-4 max-w-[640px] text-lg leading-relaxed text-[#78716C]">
-            A rolling look at recent cuts, colour and grooming from our floor. Scroll to flip
-            through the latest work.
-          </p>
-        </Reveal>
+    <motion.div
+      className="absolute h-[138px] w-[99px] overflow-hidden md:h-[440px] md:w-[320px]"
+      style={{ left, top, rotate, scale, zIndex, transformOrigin: "50% 50%" }}
+    >
+      <Image
+        src={photo(look.stem)}
+        alt={look.label}
+        fill
+        sizes="(max-width: 768px) 99px, 320px"
+        className="object-cover"
+        draggable={false}
+      />
+    </motion.div>
+  );
+}
+
+export function Lookbook({ lookbook }: { lookbook: SiteData["lookbook"] }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  // Wheel progress 0..1 over the pin (section 100vh + 3022px desktop,
+  // 100vh + 2919px mobile).
+  const { scrollYProgress: wheelProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end end"],
+  });
+  const { isDesktopMV } = useIsDesktop();
+
+  // Anchor landing: same -120px scroll margin as Visit — cancels the
+  // html scroll-padding-top:120px so #lookbook lands the section top at
+  // viewport 0 like the original (brow at 152, clear of the 90px nav).
+  return (
+    <section
+      id="lookbook"
+      ref={sectionRef}
+      style={{ scrollMarginTop: -120 }}
+      className="h-[calc(100vh+2919px)] overflow-x-clip bg-[#E5D9CA] font-general md:h-[calc(100vh+3022px)]"
+    >
+      <div className="mx-auto max-w-[1240px] px-5 pt-[104px] md:px-0 md:pt-[152px]">
+        <header className="md:flex md:items-end md:gap-14">
+          <div className="md:flex-1">
+            <Reveal>
+              <Eyebrow index="09" label="Lookbook" pill />
+            </Reveal>
+            <ScrubHeading
+              lines={["Fresh from ~the ~chair."]}
+              ink="#302C28"
+              flow
+              className="mt-2 text-[38px] font-medium leading-[1.02] tracking-[-0.04em] text-[#302C28] md:mt-[24px] md:text-[64px]"
+            />
+          </div>
+          <div className="mt-[52px] md:mt-0 md:w-[455px] md:shrink-0">
+            <Reveal delay={0.1}>
+              <p className="text-[16px] leading-[1.55] text-[#6B635B] md:text-[18px]">
+                A rolling look at recent cuts, colour and grooming from our floor. Scroll to
+                flip through the latest work.
+              </p>
+            </Reveal>
+            <Reveal delay={0.15}>
+              <a
+                href="tel:+17185550147"
+                className="btn-wipe btn-wipe-outline-dark mt-[29px] flex h-[50px] w-[188px] items-center justify-center px-[24px] text-[16px] font-medium md:mt-[28px]"
+              >
+                Book your look →
+              </a>
+            </Reveal>
+          </div>
+        </header>
       </div>
 
-      {/* Fan strip — horizontally scrollable; the fan follows the scroll. */}
+      {/* Fan strip — sticky, full-bleed; the wheel turns with the page. */}
       <div
-        ref={strip}
-        onScroll={onScroll}
-        className="mt-12 flex h-[650px] cursor-grab items-start overflow-x-auto pb-4 active:cursor-grabbing"
+        className="sticky top-[368px] mt-[357px] h-[138px] md:top-[243px] md:mt-[289px] md:h-[440px]"
         aria-label="Lookbook — scroll to flip through the latest work"
       >
-        {lookbook.map((look, i) => {
-          const cardCentre = i * PITCH + CARD_W / 2;
-          const offset = (cardCentre - visibleCentre) / CARD_W;
-          const { rotate, scale, y } = fanFor(offset);
-          return (
-            <div
-              key={look.stem}
-              className="relative shrink-0 overflow-hidden rounded-[24px] shadow-lg"
-              style={{
-                width: CARD_W,
-                height: CARD_H,
-                marginLeft: i === 0 ? 0 : PITCH - CARD_W,
-                transform: `translateY(${y}px) rotate(${rotate}deg) scale(${scale})`,
-                transformOrigin: "top center",
-                zIndex: 10 - Math.min(9, Math.round(Math.abs(offset))),
-              }}
-            >
-              <Image
-                src={photo(look.stem)}
-                alt={look.label}
-                fill
-                sizes="320px"
-                className="object-cover"
-                draggable={false}
-              />
-            </div>
-          );
-        })}
+        {lookbook.map((look, i) => (
+          <LookPhoto
+            key={look.stem}
+            look={look}
+            index={i}
+            wheelProgress={wheelProgress}
+            isDesktopMV={isDesktopMV}
+          />
+        ))}
       </div>
     </section>
   );

@@ -32,11 +32,40 @@ export function Eyebrow({
   index,
   label,
   dark = false,
+  pill = false,
 }: {
   index: string;
   label: string;
   dark?: boolean;
+  // The original's eyebrow is a pill: a 33×24 number box + label on a
+  // rounded-2px chip. Dark sections get a translucent chip + cream box,
+  // light sections a solid cream chip + dark box.
+  pill?: boolean;
 }) {
+  if (pill) {
+    return (
+      <p
+        className={`flex w-fit items-center gap-[10px] rounded-[2px] py-[4px] pl-[4px] pr-[14px] ${
+          dark ? "bg-[rgba(245,238,230,0.12)]" : "bg-[#F7F5F0]"
+        }`}
+      >
+        <span
+          className={`flex h-[24px] w-[33px] items-center justify-center rounded-[2px] text-[13px] font-medium leading-[15.6px] tracking-[0.02em] ${
+            dark ? "bg-[#F7F5F0] text-[#302C28]" : "bg-[#302C28] text-[#F7F5F0]"
+          }`}
+        >
+          {index}
+        </span>
+        <span
+          className={`text-[13px] font-medium leading-[15.6px] tracking-[0.02em] ${
+            dark ? "text-[#F7F5F0]" : "text-[#302C28]"
+          }`}
+        >
+          {label}
+        </span>
+      </p>
+    );
+  }
   return (
     <p
       className={`flex items-center gap-3 text-xs font-bold tracking-wide ${
