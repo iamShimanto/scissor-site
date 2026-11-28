@@ -23,6 +23,28 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
+      - name: Write admin env file
+        # Writes /var/www/scissor/.env.local from secrets on every deploy,
+        # so admin sign-in keeps working across redeploys. Guarded: empty
+        # secrets never overwrite a good file (login stays fail-closed).
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          ADMIN_PASSWORD: ${{ secrets.SCISSOR_ADMIN_PASSWORD }}
+          ADMIN_SECRET: ${{ secrets.SCISSOR_ADMIN_SECRET }}
+        run: |
+          set -e
+          if [ -z "$ADMIN_PASSWORD" ] || [ -z "$ADMIN_SECRET" ]; then
+            echo "admin secrets missing — leaving .env.local untouched"
+            exit 0
+          fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+          printf 'SCISSOR_ADMIN_PASSWORD=%s\nSCISSOR_ADMIN_SECRET=%s\n' "$ADMIN_PASSWORD" "$ADMIN_SECRET" | ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$VPS_USER@$VPS_HOST" 'cat > /var/www/scissor/.env.local && chmod 600 /var/www/scissor/.env.local'
+          echo "admin .env.local written"
       - name: Deploy over SSH
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
