@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -12,6 +13,7 @@ import {
   mostBooked,
 } from "@/lib/data";
 import type { Service } from "@/lib/data";
+import { photo } from "@/lib/photos";
 import { Eyebrow, Reveal } from "./motion/reveal";
 import { ScrubHeading } from "./motion/scrub-heading";
 
@@ -35,6 +37,11 @@ function PriceRow({ name, price, duration }: { name: string; price: number; dura
   );
 }
 
+// A collapsed card never renders blank: it shows a cover photo, the
+// category chips (the original's own words — Fades / Crops / Long layers,
+// Balayage / Gloss / Grey blending) and a summary line, with the photo
+// growing to fill whatever height the grid gives the card. The open card
+// shows the full price rows + Book button instead.
 function ServiceCard({
   title,
   openHint,
@@ -42,6 +49,7 @@ function ServiceCard({
   subtotalLabel,
   subtotal,
   bookLabel,
+  preview,
   open,
   onToggle,
 }: {
@@ -51,11 +59,13 @@ function ServiceCard({
   subtotalLabel: string;
   subtotal: number;
   bookLabel: string;
+  preview: { photo: string; chips: string[] };
   open: boolean;
   onToggle: () => void;
 }) {
+  const cheapest = Math.min(...services.map((s) => s.price));
   return (
-    <div className="h-full overflow-hidden rounded-[28px] border border-[#E7E0D6] bg-white">
+    <div className="flex h-full flex-col overflow-hidden rounded-[28px] border border-[#E7E0D6] bg-white">
       <button
         type="button"
         onClick={onToggle}
@@ -104,6 +114,37 @@ function ServiceCard({
           </motion.div>
         )}
       </AnimatePresence>
+      {!open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          className="flex flex-1 flex-col px-7 pb-7 md:px-9 md:pb-9"
+        >
+          <div className="relative mt-5 min-h-[180px] flex-1 overflow-hidden rounded-[20px]">
+            <Image
+              src={photo(preview.photo)}
+              alt={`${title} — preview`}
+              fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover"
+            />
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {preview.chips.map((chip) => (
+              <span
+                key={chip}
+                className="rounded-full border border-[#E7E0D6] bg-[#F7F5F0] px-3 py-1 text-[12.5px] font-medium text-[#78716C]"
+              >
+                {chip}
+              </span>
+            ))}
+          </div>
+          <p className="mt-3 text-[14px] font-semibold text-[#1C1917]">
+            {`${services.length} services · from $${cheapest} · ${subtotalLabel} — $${subtotal}`}
+          </p>
+        </motion.div>
+      )}
     </div>
   );
 }
@@ -140,6 +181,7 @@ export function Services() {
               subtotalLabel="Cuts subtotal"
               subtotal={cutsSubtotal}
               bookLabel="Book this service"
+              preview={{ photo: "p07-jonah", chips: ["Fades", "Crops", "Long layers"] }}
               open={openCard === "cuts"}
               onToggle={toggle("cuts")}
             />
@@ -152,6 +194,7 @@ export function Services() {
               subtotalLabel="Colour subtotal"
               subtotal={colourSubtotal}
               bookLabel="Book colour"
+              preview={{ photo: "p10-look-01", chips: ["Balayage", "Gloss", "Grey blending"] }}
               open={openCard === "colour"}
               onToggle={toggle("colour")}
             />

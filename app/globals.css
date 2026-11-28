@@ -24,7 +24,14 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 72px;
+  /* Sticky nav is ~90px tall (56px on mobile): anchor scrolling must
+     leave room for it, or section headings slide underneath it. The
+     section rule below covers programmatic scrolls to the same targets. */
+  scroll-padding-top: 120px;
+}
+
+section[id] {
+  scroll-margin-top: 120px;
 }
 
 body {

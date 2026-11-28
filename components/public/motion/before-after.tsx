@@ -9,6 +9,10 @@ import { photo } from "@/lib/photos";
 // and it stays where you drop it. Before on the left, After on the right.
 // The Before photo is clipped with clip-path, never resized, so neither
 // photo stretches as the handle moves.
+//
+// Size matches the live original (measured 1440px): the frame is
+// 781×625, aspect 5:4 — the old full-width 16:10 frame was far bigger
+// than the original and crowded the section out.
 export function BeforeAfter({
   before,
   after,
@@ -34,7 +38,7 @@ export function BeforeAfter({
   return (
     <div
       ref={frame}
-      className="relative aspect-[16/10] w-full touch-none select-none overflow-hidden rounded-[24px] bg-[#2F2A26]"
+      className="relative aspect-[5/4] w-full max-w-[781px] touch-none select-none overflow-hidden rounded-[24px] bg-[#2F2A26]"
       onPointerDown={(e) => {
         dragging.current = true;
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -64,7 +68,7 @@ export function BeforeAfter({
         src={photo(after)}
         alt={afterAlt}
         fill
-        sizes="(max-width: 768px) 100vw, 60vw"
+        sizes="(max-width: 768px) 100vw, 781px"
         className="object-cover"
         draggable={false}
       />
@@ -72,7 +76,7 @@ export function BeforeAfter({
         src={photo(before)}
         alt={beforeAlt}
         fill
-        sizes="(max-width: 768px) 100vw, 60vw"
+        sizes="(max-width: 768px) 100vw, 781px"
         className="object-cover"
         style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
         draggable={false}

@@ -10,8 +10,13 @@ import { Eyebrow, Reveal } from "./motion/reveal";
 import { ScrubHeading } from "./motion/scrub-heading";
 
 // About (PUB-03): studio intro, 4.9 badge, stats, and the service
-// accordion — Curls expanded with photo, Fades / Colour / Beard / Kids
-// as collapsed vertical-label cards. Single-open, 0.45s.
+// accordion. Measured from the live original (1440px): the row is 600px
+// tall and every card is a full-bleed COVER photo — the image IS the
+// card, edge-to-edge, with the number + title overlaid on it (collapsed
+// 186px wide, expanded 447px, 12px gaps). Ours keeps the same 2.4:1
+// expanded:collapsed ratio at our container width. Single-open, 0.45s.
+// Hovering a collapsed card expands it; click/tap still works (touch
+// devices have no hover) and keyboard focus opens it too.
 export function About() {
   const [open, setOpen] = useState(0);
 
@@ -76,67 +81,76 @@ export function About() {
           </Reveal>
         </div>
 
-        {/* Service accordion (PUB-03): Curls expanded wide + Fades /
-            Colour / Beard / Kids as collapsed vertical-label cards on
-            desktop; stacked rows on mobile (MOB-01). Single-open, 0.45s. */}
-        <div className="mt-14 flex flex-col gap-4 md:mt-16 lg:h-[340px] lg:flex-row">
+        {/* Service accordion (PUB-03): photo cards, Curls open by default.
+            Desktop: 600px row, collapsed cards narrow with a vertical
+            white title over the photo, expanded card wide with title +
+            line overlaid at the bottom. Mobile: stacked rows, tap to open. */}
+        <div className="mt-14 flex flex-col gap-4 md:mt-16 lg:h-[600px] lg:flex-row lg:gap-3">
           {aboutServices.map((service, i) => {
             const isOpen = open === i;
             return (
-              <div
+              <button
                 key={service.name}
-                className={`overflow-hidden rounded-[24px] border border-[#E7E0D6] bg-white transition-all duration-500 ${
-                  isOpen ? "lg:flex-[3]" : "lg:w-[88px] lg:flex-none"
+                type="button"
+                onMouseEnter={() => setOpen(i)}
+                onClick={() => setOpen(i)}
+                onFocus={() => setOpen(i)}
+                aria-expanded={isOpen}
+                aria-label={`${isOpen ? "Collapse" : "Expand"} ${service.name}`}
+                className={`relative block w-full overflow-hidden rounded-[24px] bg-[#2F2A26] text-left transition-all duration-[450ms] ease-out ${
+                  isOpen
+                    ? "h-[320px] lg:h-full lg:flex-[2.4]"
+                    : "h-[84px] lg:h-full lg:flex-[1]"
                 }`}
               >
-                <button
-                  type="button"
-                  onClick={() => setOpen(i)}
-                  className={`flex w-full items-center justify-between px-6 py-5 text-left ${
-                    isOpen ? "" : "lg:h-full lg:flex-col lg:justify-end lg:gap-4 lg:px-0 lg:py-6"
-                  }`}
-                  aria-expanded={isOpen}
+                {/* Cover photo — the card background, edge-to-edge. */}
+                <Image
+                  src={photo(service.photo)}
+                  alt={`${service.name} at Scissor`}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 33vw"
+                  className="object-cover"
+                />
+                {/* Bottom scrim so the overlaid text stays readable. */}
+                <span
+                  aria-hidden
+                  className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/10"
+                />
+                {/* Mobile +/- hint (desktop has hover, so it stays clean). */}
+                <span
+                  aria-hidden
+                  className="absolute right-5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-lg font-semibold text-white lg:hidden"
                 >
+                  {isOpen ? "–" : "+"}
+                </span>
+                <span className="relative z-10 flex h-full flex-col justify-end p-5 lg:p-6">
+                  <span className="text-[13px] font-semibold tracking-wider text-white/75">
+                    {`0${i + 1}`}
+                  </span>
                   <span
-                    className={`text-2xl font-bold text-[#1C1917] ${
-                      isOpen ? "" : "lg:[writing-mode:vertical-rl] lg:rotate-180"
+                    className={`mt-1 font-bold text-white ${
+                      isOpen
+                        ? "text-[26px] leading-tight lg:text-[30px]"
+                        : "text-[22px] leading-tight lg:[writing-mode:vertical-rl] lg:rotate-180 lg:text-[26px]"
                     }`}
                   >
                     {service.name}
                   </span>
-                  <span className="text-xl font-semibold text-[#78716C] lg:hidden">
-                    {isOpen ? "–" : "+"}
-                  </span>
-                  {!isOpen && (
-                    <span className="hidden text-sm text-[#A8A29E] lg:block">+</span>
-                  )}
-                </button>
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.45, ease: "easeOut" }}
-                    >
-                      <div className="flex flex-col gap-5 px-6 pb-6 sm:flex-row sm:items-center">
-                        <p className="max-w-[280px] text-base leading-relaxed text-[#78716C]">
-                          {service.line}
-                        </p>
-                        <div className="relative aspect-[16/10] w-full flex-1 overflow-hidden rounded-[20px] sm:max-w-[320px]">
-                          <Image
-                            src={photo(service.photo)}
-                            alt={`${service.name} at Scissor`}
-                            fill
-                            sizes="(max-width: 768px) 100vw, 320px"
-                            className="object-cover"
-                          />
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.span
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.45, ease: "easeOut" }}
+                        className="mt-2 block max-w-[420px] text-[15px] leading-relaxed text-white/90"
+                      >
+                        {service.line}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </span>
+              </button>
             );
           })}
         </div>

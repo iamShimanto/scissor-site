@@ -2,7 +2,11 @@
 // Run with: npm test   (node --test, no test framework needed)
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
+  aboutServices,
   allServicesSubtotal,
   boardCount,
   business,
@@ -133,4 +137,39 @@ test("stylists carry the original's real titles + specialties", () => {
       ["Marcus Reid", "Senior barber", "Skin fades and beard sculpts"],
     ],
   );
+});
+
+// Accordion (PUB-03): 5 cards in order, each with a real cover photo on
+// disk — a missing photo would leave a card with no image to cover with.
+test("accordion — 5 services in order, each with a cover photo file", () => {
+  assert.deepEqual(
+    aboutServices.map((s) => s.name),
+    ["Curls", "Fades", "Colour", "Beard", "Kids"],
+  );
+  const repo = fileURLToPath(new URL("..", import.meta.url));
+  for (const service of aboutServices) {
+    assert.ok(service.line.length > 0, `${service.name} needs a line`);
+    assert.ok(
+      existsSync(join(repo, "public", "photos", `${service.photo}.jpg`)),
+      `missing cover photo public/photos/${service.photo}.jpg`,
+    );
+  }
+});
+
+// Hero rotator: the 3 photos must be high-res enough for a full-bleed
+// 1440px hero — the old 600–800px files looked soft and were replaced
+// with ~1920px versions (same subjects, same order).
+test("hero photos are at least 1600px wide", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const { stem } of heroPhotos) {
+    const buf = await readFile(join(fileURLToPath(new URL("..", import.meta.url)), "public", "photos", `${stem}.jpg`));
+    let w = 0;
+    for (let i = 0; i < buf.length - 9; i++) {
+      if (buf[i] === 0xff && (buf[i + 1] === 0xc0 || buf[i + 1] === 0xc2)) {
+        w = buf.readUInt16BE(i + 7);
+        break;
+      }
+    }
+    assert.ok(w >= 1600, `${stem}.jpg is only ${w}px wide`);
+  }
 });
