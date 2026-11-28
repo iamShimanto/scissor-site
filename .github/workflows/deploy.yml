@@ -1,0 +1,51 @@
+# Scissor — auto-deploy to the Malaysia VPS on every push to main.
+# GitHub's runner SSHes straight to the VPS, so this works even when the
+# egress proxy on the dev VM is down. Secrets (repo Settings > Secrets):
+#   VPS_HOST     — 72.60.233.97
+#   VPS_USER     — root
+#   VPS_SSH_KEY  — private key for the VPS (encrypted GitHub secret)
+# The one-time admin-store migration: if data/admin.json still holds the old
+# USD seed (no ৳ anywhere), it is backed up (never deleted) so the new BDT
+# seed applies. Later deploys leave the live store untouched, so admin edits
+# made on the live site are never wiped by a deploy.
+name: Deploy to VPS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: scissor-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$VPS_USER@$VPS_HOST" '
+            set -e
+            cd /var/www/scissor
+            git pull --ff-only
+            git log --oneline -1
+            if [ -f data/admin.json ] && ! grep -q "৳" data/admin.json; then
+              mv data/admin.json "data/admin.json.bak-USD-$(date +%Y%m%d-%H%M)"
+              echo "admin store backed up, reseeding with BDT data"
+            fi
+            rm -rf .next
+            npm ci
+            npm run build
+            pm2 restart scissor
+            pm2 list | grep scissor
+          '
