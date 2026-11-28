@@ -7,29 +7,26 @@ import { logoImage, navLinks } from "@/lib/photos";
 
 // Sticky nav (research §0, ANIMATION-TIMINGS.md §11): pinned, never
 // hides. Transparent over the hero, solid dark once the hero scrolls
-// out — threshold scrollY ≈ 900–1000 px. ~90 px tall. No height change,
-// no shadow; only the fill changes. The logo is the original's own
-// wordmark image (141×24), linking to /#hero. "Book a chair" goes to
-// /contact, where the booking form lives.
-// Mobile is ALWAYS solid dark: the MOB-01 hero top is cream, so white
-// type on a transparent bar is unreadable at scroll 0 (verify 2026-11-28
-// — SCISSOR wordmark + hamburger were invisible on cream).
+// out — the solid fill is #1F1C19 and the thresholds are MEASURED from
+// the original with pixel sampling (28 Nov 2026): mobile ≈ 910 px,
+// desktop ≈ 985 px. The old "mobile is ALWAYS solid" rule (and the
+// MOB-01-cream claim behind it) was wrong — Sir's screenshot of the
+// original's mobile hero proves the nav is transparent at scroll 0.
+// ~90 px tall. No height change, no shadow; only the fill changes. The
+// logo is the original's own wordmark image (141×24), linking to
+// /#hero. "Book a chair" goes to /contact, where the booking form
+// lives. The mobile menu panel stays solid dark when open, and the
+// hamburger is a 44×44 square button with a 1px light border and 2px
+// radius, like the original.
 export function Nav() {
   const [solid, setSolid] = useState(false);
-  const [narrow, setNarrow] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    const apply = () => setNarrow(mq.matches);
-    apply();
-    mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
-  }, []);
-
-  useEffect(() => {
     function onScroll() {
-      setSolid(window.scrollY >= 950);
+      // Same rule both sizes; only the threshold differs (hero height).
+      const threshold = window.innerWidth < 768 ? 910 : 985;
+      setSolid(window.scrollY >= threshold);
     }
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -39,7 +36,7 @@ export function Nav() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${
-        solid || open || narrow ? "bg-[#2F2A26]" : "bg-transparent"
+        solid || open ? "bg-[#1F1C19]" : "bg-transparent"
       }`}
     >
       <div className="mx-auto flex h-[90px] max-w-[1440px] items-center justify-between px-5 md:px-10">
@@ -75,7 +72,7 @@ export function Nav() {
           </Link>
           <button
             type="button"
-            className="flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full md:hidden"
+            className="flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-[2px] border border-white/40 md:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
@@ -88,7 +85,7 @@ export function Nav() {
       </div>
 
       {open && (
-        <nav className="border-t border-white/10 bg-[#2F2A26] px-5 pb-6 pt-2 md:hidden" aria-label="Mobile">
+        <nav className="border-t border-white/10 bg-[#1F1C19] px-5 pb-6 pt-2 md:hidden" aria-label="Mobile">
           {[...navLinks, { label: "Book a chair", href: "/contact" }].map((link) => (
             <Link
               key={link.href + link.label}

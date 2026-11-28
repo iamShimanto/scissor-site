@@ -27,6 +27,22 @@ import { Marquee } from "./motion/marquee";
 // copy lands on 1671 px).
 const HOLD_MS = 5000;
 
+// "01 Hair studio, Brooklyn" pill — matches the original's chip exactly
+// (measured from the original with computed styles, 28 Nov 2026):
+// 188×32 chip, rgba(245,238,230,0.12) fill, 2px radius, blur(12px),
+// 4px/14px/4px/4px padding, 10px gap; "01" in a 29×24 cream box
+// (#F7F5F0, 2px radius, 12px/400 black text); label 13px/500 cream.
+function StudioPill() {
+  return (
+    <p className="flex w-fit items-center gap-2.5 rounded-[2px] bg-[rgba(245,238,230,0.12)] py-1 pl-1 pr-3.5 backdrop-blur-md">
+      <span className="flex items-center rounded-[2px] bg-[#F7F5F0] px-2 py-1 text-[12px] font-normal leading-4 text-black">
+        01
+      </span>
+      <span className="text-[13px] font-medium text-[#F7F5F0]">Hair studio, Brooklyn</span>
+    </p>
+  );
+}
+
 const heroWords = ["The", "art", "of", "great", "hair."];
 
 export function Hero({
@@ -54,10 +70,8 @@ export function Hero({
           <Crossfade current={current} zoom />
           <div className="absolute inset-0 bg-[#2F2A26]/45" />
         </div>
-        <div className="relative px-7 pb-10 pt-32">
-          <p className="w-fit rounded-full border border-white/40 px-4 py-1.5 text-[13px] font-semibold tracking-wide text-white">
-            01&nbsp;&nbsp;Hair studio, Brooklyn
-          </p>
+        <div className="relative px-7 pb-10 pt-[120px]">
+          <StudioPill />
           <h1 className="mt-5 text-[54px] font-extrabold leading-[1.05] tracking-tight text-[#F7F5F0]">
             <span className="block">
               {heroWords.slice(0, 3).map((w, i) => (
@@ -98,11 +112,9 @@ export function Hero({
             <div className="absolute inset-x-0 top-0 h-32 bg-[#2F2A26]/50" />
           </div>
 
-          <div className="relative mx-auto max-w-[1240px] px-5 pb-16 pt-36">
+          <div className="relative mx-auto max-w-[1240px] px-5 pb-16 pt-[168px]">
             <div className="max-w-[1100px]">
-              <p className="w-fit rounded-full border border-white/40 px-4 py-1.5 text-[13px] font-semibold tracking-wide text-white">
-                01&nbsp;&nbsp;Hair studio, Brooklyn
-              </p>
+              <StudioPill />
               <h1 className="mt-6 text-[112px] font-extrabold leading-[1.05] tracking-tight text-[#F7F5F0]">
                 <span className="block">
                   {heroWords.slice(0, 3).map((w, i) => (
