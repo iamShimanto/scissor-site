@@ -2,9 +2,10 @@ import Link from "next/link";
 import { Eyebrow, Reveal } from "./motion/reveal";
 
 // Legal page layout (measured live from the original 29 Nov 2026, 1920px
-// — /privacy and /terms share it): a dark hero panel (16,16) 1888×416, bg
-// #1F1C19, radius 4px — "01 Legal" glass pill, H1 80px white, "Last updated
-// October 2026" in tan. Below it the body text (max 720px wide) with the
+// — /privacy and /terms share it): a dark hero panel, FULL-BLEED per Sir's
+// call 30 Nov 00:22 (no 16px frame, square corners), bg #1F1C19 — "01 Legal"
+// glass pill, H1 80px white, "Last updated October 2026" in tan. Below it
+// the body text (max 720px wide) with the
 // "Questions?" sidebar card beside it (340×221, bg #E5D9CA, radius 4px,
 // outlined "Email the studio" button). The header sits on the dark panel
 // at the top, so it stays legible.
@@ -20,8 +21,8 @@ export function LegalPage({
   return (
     <>
       <section className="bg-[#F7F5F0]">
-        <div className="px-4 pt-4">
-          <div className="rounded-[4px] bg-[#1F1C19] md:h-[416px]">
+        <div>
+          <div className="bg-[#1F1C19] md:h-[416px]">
             <div className="mx-auto max-w-[1240px] px-5 pb-12 pt-[120px] md:px-0 md:pb-0 md:pt-[176px]">
               <Reveal>
                 <Eyebrow index="01" label="Legal" dark />

@@ -38,8 +38,8 @@ async function NotFoundContent() {
     <>
       <main>
         <section className="bg-[#F7F5F0]">
-          <div className="p-4">
-            <div className="relative min-h-[560px] overflow-hidden rounded-[24px] bg-[#2F2A26] md:min-h-[868px]">
+          <div>
+            <div className="relative min-h-[560px] overflow-hidden bg-[#2F2A26] md:min-h-[868px]">
               <div className="absolute inset-0">
                 <Image
                   src={photo("pg-404.webp")}

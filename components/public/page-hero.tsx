@@ -8,9 +8,12 @@ import { Eyebrow } from "./motion/reveal";
 
 // Shared hero for the sub-pages (measured live from the original 29 Nov
 // 2026, 1920px, re-measured for pass #4): the original's overlay pattern.
-// A full-bleed photo in a 16px cream frame (1888×1048 at 1920×1080),
-// square corners, ONE full-hero gradient overlay (measured computed
-// style, pass #4 — the same on /services, /stylists, /about, /contact):
+// FULL-BLEED photo, no 16px cream frame — per Sir's call 29 Nov 17:03
+// (homepage hero) + 30 Nov 00:22 (all pages). The original's container
+// is 1888×1048 inset 16px, but its zoomed photo covers the full width,
+// so full-bleed is what the eye sees. Square corners, ONE full-hero
+// gradient overlay (measured computed style, pass #4 — the same on
+// /services, /stylists, /about, /contact):
 // linear-gradient(#1F1C19 0%, transparent 26%, transparent 34%, #1F1C19
 // 92%). The top is solid dark fading out over ~272px, which is what
 // keeps the white header legible over light photos (the old two-part
@@ -39,8 +42,8 @@ export function PageHero({
 
   return (
     <section className="bg-[#F7F5F0]">
-      <div className="p-4">
-        <div className="relative h-[calc(100vh-32px)] min-h-[560px] overflow-hidden bg-[#2F2A26]">
+      <div>
+        <div className="relative h-[100vh] min-h-[560px] overflow-hidden bg-[#2F2A26]">
           <div className="absolute inset-0">
             <Image
               src={photo(photoStem)}

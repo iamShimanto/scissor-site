@@ -328,6 +328,19 @@ test("hero is full-bleed on desktop (Sir 29 Nov 17:03: image covers the width, n
   assert.doesNotMatch(hero, /calc\(100vh-32px\)/);
 });
 
+test("subpage heroes are full-bleed too (Sir 30 Nov 00:22: many pages, not just home)", () => {
+  const pageHero = read("components/public/page-hero.tsx");
+  assert.doesNotMatch(pageHero, /<div className="p-4">/);
+  assert.match(pageHero, /h-\[100vh\] min-h-\[560px\]/);
+  assert.doesNotMatch(pageHero, /calc\(100vh-32px\)/);
+  const legal = read("components/public/legal-page.tsx");
+  assert.doesNotMatch(legal, /px-4 pt-4/);
+  assert.doesNotMatch(legal, /rounded-\[4px\] bg-\[#1F1C19\]/);
+  const notFound = read("app/not-found.tsx");
+  assert.doesNotMatch(notFound, /<div className="p-4">/);
+  assert.doesNotMatch(notFound, /rounded-\[24px\]/);
+});
+
 test("pass4 item 5b: PageHero uses the original's single full-hero gradient (solid dark top scrim)", () => {
   const hero = read("components/public/page-hero.tsx");
   assert.match(hero, /linear-gradient\(rgb\(31,28,25\)_0%,rgba\(0,0,0,0\)_26%,rgba\(0,0,0,0\)_34%,rgb\(31,28,25\)_92%\)/);
