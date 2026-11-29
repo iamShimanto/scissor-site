@@ -165,12 +165,16 @@ export function Hero({
             {mostBooked && <MostBookedCard mostBooked={mostBooked} />}
           </div>
 
-          {/* Photo dots — 3 cream 10×10 squares, bottom-right of the
-              frame (measured 29 Nov 2026, 1920×1080): 30×30 buttons at
+          {/* Photo dots — 3 cream 10×10 SQUARES, bottom-right of the
+              frame (measured live from the original 29 Nov 2026,
+              1920×1080, re-measured for pass #4): 30×30 buttons at
               x=1820/1836/1852, y=1012, i.e. 22 px from the frame's right
-              and bottom edges. All three squares are cream on the
-              original, active included; clicking one jumps to that photo
-              and restarts the 5 s hold. */}
+              and bottom edges. The squares are NOT round — the original's
+              spans have border-radius 0px (the pass-#3 live check's
+              "should be round" was wrong). The real difference is the
+              active state: the active dot is full cream (opacity 1) and
+              the inactive ones are dimmed to opacity 0.35. Clicking one
+              jumps to that photo and restarts the 5 s hold. */}
           <div className="absolute bottom-[22px] right-[22px] z-10 flex" role="group" aria-label="Hero photos">
             {heroRotation.map((photoIndex, i) => (
               <button
@@ -181,7 +185,11 @@ export function Hero({
                 onClick={() => goToPhoto(i)}
                 className={`flex h-[30px] w-[30px] items-center justify-center ${i > 0 ? "-ml-[14px]" : ""}`}
               >
-                <span className="block h-2.5 w-2.5 bg-[#F7F5F0]" />
+                <span
+                  className={`block h-2.5 w-2.5 bg-[#F7F5F0] ${
+                    step % heroRotation.length === i ? "opacity-100" : "opacity-35"
+                  }`}
+                />
               </button>
             ))}
           </div>

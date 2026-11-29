@@ -3,9 +3,10 @@ import type { Metadata } from "next";
 import { io } from "next/cache";
 import Link from "next/link";
 import { Nav } from "@/components/public/nav";
+import { HeroPreload } from "@/components/public/hero-preload";
 import { PageHero } from "@/components/public/page-hero";
 import { Booking } from "@/components/public/booking";
-import { ContactMap } from "@/components/public/contact-map";
+import { ContactMapLazy } from "@/components/public/contact-map-lazy";
 import { Footer } from "@/components/public/footer";
 import { getSiteData } from "@/lib/site-data";
 import { Eyebrow, Reveal } from "@/components/public/motion/reveal";
@@ -24,6 +25,8 @@ export default function ContactPage() {
   return (
     <>
       <Nav />
+      {/* Hero photo preloads with the static shell (pass #4, first paint) — see hero-preload.tsx. */}
+      <HeroPreload stem="pg-contact.webp" sizes="100vw" />
       <Suspense fallback={<PageLoading />}>
         <ContactContent />
       </Suspense>
@@ -57,7 +60,7 @@ async function ContactContent() {
         <section className="bg-[#F7F5F0]">
           <div className="mx-auto max-w-[1240px] px-5 pb-24 md:px-0 md:pb-28">
             <div className="grid gap-12 lg:grid-cols-[580px_minmax(0,1fr)] lg:gap-14">
-              <ContactMap />
+              <ContactMapLazy />
               <div>
                 <Reveal>
                   <Eyebrow index="03" label="Visit the studio" />

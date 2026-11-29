@@ -158,8 +158,16 @@ test("visit pin is 2160px with direct scroll-linked transforms (no spring)", () 
   const visit = read("components/public/visit.tsx");
   assert.match(visit, /100vh\+2160px/);
   assert.doesNotMatch(visit, /useSpring/);
-  assert.match(visit, /0\.417/);
-  assert.match(visit, /0\.208/);
+  // Pass #4 re-measured windows on the original (pin ≈ 2150px): card 1
+  // [0, 0.35], card 2 [0.19, 0.63], card 3 [0.43, 0.84], card 4
+  // [0.63, 0.98] — the old 0.417/0.208 stagger is superseded.
+  assert.match(visit, /0\.35/);
+  assert.match(visit, /0\.19/);
+  assert.match(visit, /0\.63/);
+  assert.match(visit, /0\.43/);
+  assert.match(visit, /0\.84/);
+  assert.match(visit, /0\.98/);
+  assert.doesNotMatch(visit, /0\.208/);
 });
 
 test("lookbook desktop geometry scales by vw/1920, pin 3562px", () => {
@@ -240,4 +248,103 @@ test("contact hours rows match the original", () => {
   assert.match(page, /Tuesday to Sunday/);
   assert.match(page, /9 am to 8 pm/);
   assert.match(page, /btn-wipe-outline-dark/);
+});
+
+// --- Pass #4 (29 Nov 2026): hero dots, Visit pin, Lenis coast, nav
+// legibility, first-paint preload. Measurements live in
+// .verify-final/pass4-orig-measure.json + pass4-orig-visit2.json. ---
+
+test("pass4 item 1: hero dots are SQUARES with active/inactive opacity (original: radius 0, active op 1, inactive op 0.35)", () => {
+  const hero = read("components/public/hero.tsx");
+  assert.match(hero, /h-2\.5 w-2\.5 bg-\[#F7F5F0\]/);
+  assert.doesNotMatch(hero, /rounded-full/);
+  assert.match(hero, /opacity-100/);
+  assert.match(hero, /opacity-35/);
+  assert.match(hero, /step % heroRotation\.length === i \? "opacity-100" : "opacity-35"/);
+});
+
+test("pass4 item 2: Visit cards rise on the original's measured windows and fade 1 - y/800", () => {
+  const visit = read("components/public/visit.tsx");
+  assert.match(visit, /\[\s*0,\s*0\.35,\s*1\s*\]/);
+  assert.match(visit, /\[\s*0,\s*0\.19,\s*0\.63,\s*1\s*\]/);
+  assert.match(visit, /\[\s*0,\s*0\.43,\s*0\.84,\s*1\s*\]/);
+  assert.match(visit, /\[\s*0,\s*0\.63,\s*0\.98,\s*1\s*\]/);
+  assert.match(visit, /1 - dy \/ 800/);
+  assert.match(visit, /style=\{\{ y, opacity \}\}/);
+  // Step images stay LANDSCAPE 286x185 (re-measured on the original for
+  // pass #4) — never portrait.
+  assert.match(visit, /md:aspect-\[286\/185\]/);
+});
+
+test("pass4 item 3: Lookbook has NO fold-back — the original exits fully fanned (spread 4779 at pin end), so nothing to change", () => {
+  const lb = read("components/public/lookbook.tsx");
+  assert.match(lb, /WHEEL_C/);
+  assert.doesNotMatch(lb, /fold/i);
+});
+
+test("pass4 item 4: Lenis lerp matches the original's ~210ms flick time constant", () => {
+  const lenis = read("components/public/lenis-provider.tsx");
+  assert.match(lenis, /lerp: 0\.065/);
+});
+
+test("pass4 item 5: nav takes a per-page solid threshold; legal pages go solid at 330/270", () => {
+  const nav = read("components/public/nav.tsx");
+  assert.match(nav, /solidAt\?: \{ desktop: number; mobile: number \}/);
+  assert.match(nav, /solidAt\?\.mobile \?\? 910/);
+  assert.match(nav, /solidAt\?\.desktop \?\? 985/);
+  assert.match(read("app/privacy/page.tsx"), /<Nav solidAt=\{\{ desktop: 330, mobile: 270 \}\} \/>/);
+  assert.match(read("app/terms/page.tsx"), /<Nav solidAt=\{\{ desktop: 330, mobile: 270 \}\} \/>/);
+  // Full-viewport-hero pages keep the default 985/910 thresholds.
+  assert.match(read("app/services/page.tsx"), /<Nav \/>/);
+  assert.match(read("app/stylists/page.tsx"), /<Nav \/>/);
+});
+
+test("pass4 item 6: first hero image preloads with the static shell (outside Suspense)", () => {
+  const preload = read("components/public/hero-preload.tsx");
+  assert.match(preload, /rel="preload" as="image"/);
+  assert.match(preload, /imageSrcSet/);
+  assert.match(preload, /imageSizes/);
+  assert.match(preload, /\[640, 750, 828, 1080, 1200, 1920, 2048, 3840\]/);
+  const layout = read("app/layout.tsx");
+  // The homepage preload lives in app/page.tsx (outside Suspense), NOT
+  // in the root layout — a layout preload would make every subpage
+  // download the homepage hero image for nothing.
+  assert.doesNotMatch(layout, /HeroPreload/);
+  assert.match(
+    read("app/page.tsx"),
+    /<HeroPreload stem="h1-blowdry\.webp" sizes="\(max-width: 767px\) 100vw, 1888px" \/>/,
+  );
+  assert.match(read("app/services/page.tsx"), /<HeroPreload stem="pg-services\.webp" sizes="100vw" \/>/);
+  assert.match(read("app/stylists/page.tsx"), /<HeroPreload stem="pg-stylists\.webp" sizes="100vw" \/>/);
+  assert.match(read("app/contact/page.tsx"), /<HeroPreload stem="pg-contact\.webp" sizes="100vw" \/>/);
+  assert.match(read("app/about/page.tsx"), /<HeroPreload stem="ab-hero\.webp" sizes="100vw" \/>/);
+});
+
+test("pass4 item 5b: PageHero uses the original's single full-hero gradient (solid dark top scrim)", () => {
+  const hero = read("components/public/page-hero.tsx");
+  assert.match(hero, /linear-gradient\(rgb\(31,28,25\)_0%,rgba\(0,0,0,0\)_26%,rgba\(0,0,0,0\)_34%,rgb\(31,28,25\)_92%\)/);
+  assert.doesNotMatch(hero, /from-black\/50/);
+  assert.doesNotMatch(hero, /from-black\/60/);
+});
+
+test("pass4 item 6b: /contact has no inline <style> (React #419 hydration error) — pin styles live in globals.css", () => {
+  const map = read("components/public/contact-map.tsx");
+  assert.doesNotMatch(map, /<style>\{/);
+  assert.match(map, /scissor-pin/);
+  const css = read("app/globals.css");
+  assert.match(css, /\.scissor-pin \{/);
+  assert.match(css, /border-radius: 50% 50% 50% 0/);
+});
+
+test("pass4 item 6c: Leaflet map loads client-only (ssr:false) so production hydration cannot mismatch", () => {
+  const lazy = read("components/public/contact-map-lazy.tsx");
+  assert.match(lazy, /"use client"/);
+  assert.match(lazy, /ssr: false/);
+  assert.match(lazy, /h-\[420px\]/);
+  assert.match(lazy, /lg:h-\[611px\]/);
+  const page = read("app/contact/page.tsx");
+  assert.match(page, /ContactMapLazy/);
+  assert.doesNotMatch(page, /from "@\/components\/public\/contact-map"/);
+  assert.match(read("components/public/contact-map.tsx"), /L\.map\(holder\.current/);
+  assert.match(read("components/public/contact-map.tsx"), /openPopup\(\)/);
 });

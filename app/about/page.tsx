@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { io } from "next/cache";
 import Image from "next/image";
 import { Nav } from "@/components/public/nav";
+import { HeroPreload } from "@/components/public/hero-preload";
 import { PageHero } from "@/components/public/page-hero";
 import { Stylists } from "@/components/public/stylists";
 import { Footer } from "@/components/public/footer";
@@ -24,6 +25,8 @@ export default function AboutPage() {
   return (
     <>
       <Nav />
+      {/* Hero photo preloads with the static shell (pass #4, first paint) — see hero-preload.tsx. */}
+      <HeroPreload stem="ab-hero.webp" sizes="100vw" />
       <Suspense fallback={<PageLoading />}>
         <AboutContent />
       </Suspense>

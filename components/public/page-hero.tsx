@@ -7,15 +7,16 @@ import { photo } from "@/lib/photos";
 import { Eyebrow } from "./motion/reveal";
 
 // Shared hero for the sub-pages (measured live from the original 29 Nov
-// 2026, 1920px): the original's overlay pattern. A full-bleed photo in a
-// 16px cream frame (1888×1048 at 1920×1080), square corners, dark bottom
-// gradient. Bottom-left: a glass pill ("01 About Scissor" — number box +
-// label on rgba(245,238,230,0.12), radius 2px, 32px tall) and the H1 at
-// 80px — line 1 cream #F7F5F0, line 2 tan #C9A98A — whose words blur in on
-// load. Bottom-right: the intro + button in a translucent dark card
-// (380px wide, same glass bg, radius 2px, backdrop blur). The pill prop
-// takes { index, label }; a plain string is read as the label with index
-// "01" (the stylist-detail pages pass "Stylists").
+// 2026, 1920px, re-measured for pass #4): the original's overlay pattern.
+// A full-bleed photo in a 16px cream frame (1888×1048 at 1920×1080),
+// square corners, ONE full-hero gradient overlay (measured computed
+// style, pass #4 — the same on /services, /stylists, /about, /contact):
+// linear-gradient(#1F1C19 0%, transparent 26%, transparent 34%, #1F1C19
+// 92%). The top is solid dark fading out over ~272px, which is what
+// keeps the white header legible over light photos (the old two-part
+// overlay — h-40 black/50 top + 45% black/60 bottom — was far too weak:
+// the nav links washed out over the light counter on /services). The
+// bottom fades back to solid dark at 92%, behind the H1 + intro card.
 export function PageHero({
   pill,
   lines,
@@ -49,8 +50,10 @@ export function PageHero({
               sizes="100vw"
               className="object-cover"
             />
-            <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/50 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-black/60 to-transparent" />
+            {/* One full-hero gradient, exactly the original's (see header
+                comment): solid #1F1C19 at top fading to transparent at
+                26%, clear 26–34%, back to solid at 92%. */}
+            <div className="absolute inset-0 bg-[linear-gradient(rgb(31,28,25)_0%,rgba(0,0,0,0)_26%,rgba(0,0,0,0)_34%,rgb(31,28,25)_92%)]" />
           </div>
 
           <div className="absolute inset-x-0 bottom-0">

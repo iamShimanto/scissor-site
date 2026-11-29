@@ -18,20 +18,33 @@ import { logoImage, navLinks } from "@/lib/photos";
 // lives. The mobile menu panel stays solid dark when open, and the
 // hamburger is a 44×44 square button with a 1px light border and 2px
 // radius, like the original.
-export function Nav() {
+//
+// Per-page threshold (pass #4): pages whose hero is NOT a full viewport
+// pass `solidAt`. /privacy and /terms have only a 416px dark banner, so
+// the default 985px threshold leaves the white header over cream body
+// text from scrollY ~340 to ~985 — invisible. (Measured 29 Nov 2026:
+// the original NEVER goes solid on /privacy — transparent at every
+// scrollY, white logo overlapping the body text — so this is a deliberate
+// deviation from the original for legibility, not a fidelity match.)
+// Their threshold is 330 desktop / 270 mobile: the cream body reaches
+// the nav's bottom edge at scrollY ≈ 342 desktop (banner bottom 432 −
+// nav 90) and ≈ 296 mobile, so the nav is solid just before the light
+// background slides under it.
+export function Nav({ solidAt }: { solidAt?: { desktop: number; mobile: number } }) {
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     function onScroll() {
       // Same rule both sizes; only the threshold differs (hero height).
-      const threshold = window.innerWidth < 768 ? 910 : 985;
+      const threshold =
+        window.innerWidth < 768 ? (solidAt?.mobile ?? 910) : (solidAt?.desktop ?? 985);
       setSolid(window.scrollY >= threshold);
     }
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [solidAt]);
 
   return (
     <header

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { Nav } from "@/components/public/nav";
+import { HeroPreload } from "@/components/public/hero-preload";
 import { Hero } from "@/components/public/hero";
 import { About } from "@/components/public/about";
 import { Services } from "@/components/public/services";
@@ -33,6 +34,13 @@ export default function Home() {
   return (
     <>
       <Nav />
+      {/* Homepage hero (h1-blowdry) preloads with the static shell —
+          see hero-preload.tsx. The hero's own next/image preload arrives
+          with the streamed chunk; this one starts the fetch ~230ms
+          earlier locally, seconds earlier through the proxy. It lives
+          here, not in the root layout, so subpages don't download the
+          homepage hero image for nothing. */}
+      <HeroPreload stem="h1-blowdry.webp" sizes="(max-width: 767px) 100vw, 1888px" />
       <Suspense fallback={<PageLoading />}>
         <HomeContent />
       </Suspense>

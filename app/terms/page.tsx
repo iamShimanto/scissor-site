@@ -55,7 +55,11 @@ const SECTIONS = [
 export default function TermsPage() {
   return (
     <>
-      <Nav />
+      {/* Short 416px dark banner (not a full-viewport hero): the nav must
+          go solid at scrollY 330, before the cream body slides under it
+          (pass #4 — the default 985px threshold left the white header
+          invisible on cream from ~340 to ~985). */}
+      <Nav solidAt={{ desktop: 330, mobile: 270 }} />
       <Suspense fallback={<PageLoading />}>
         <TermsContent />
       </Suspense>

@@ -1,9 +1,3 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
-
 // The /contact map (measured live from the original 29 Nov 2026, 1920px):
 // an OpenStreetMap Leaflet map — the same tiles as the old iframe embed,
 // but a real Leaflet map: square corners, white 30×30 +/- zoom buttons
@@ -14,6 +8,22 @@ import "leaflet/dist/leaflet.css";
 // left the map a blank box). The map inits on mount and is torn down on
 // unmount. Scroll-wheel zoom stays off so scrolling the page over the
 // map still scrolls the page.
+//
+// This component is loaded with next/dynamic ssr:false from
+// app/contact/page.tsx (pass #4): Leaflet's import + L.map() init broke
+// production hydration with React error #419 — the only console error on
+// the site, /contact only, pre-existing on the live build. (Isolated
+// 29 Nov 2026: removing the map cleared it; a stub with no Leaflet
+// import/init also cleared it.) The pin styles live in globals.css, not
+// an inline <style> tag — an inline <style> in a streamed client
+// component was the first suspect, but the error persisted without it,
+// so the dynamic import is the fix, not the style move.
+"use client";
+
+import { useEffect, useRef } from "react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+
 const LAT = 40.71818;
 const LNG = -73.96208;
 
@@ -52,18 +62,6 @@ export function ContactMap() {
   return (
     <div className="relative h-[420px] w-full overflow-hidden lg:h-[611px]">
       <div ref={holder} className="absolute inset-0" aria-label="Map — Scissor, 214 Wythe Ave, Brooklyn, NY 11249" />
-      <style>{`
-        .scissor-pin { background: transparent; border: 0; }
-        .scissor-pin span {
-          display: block;
-          width: 30px;
-          height: 30px;
-          background: #1F1C19;
-          border: 2px solid #F7F5F0;
-          border-radius: 50% 50% 50% 0;
-          transform: rotate(-45deg);
-        }
-      `}</style>
     </div>
   );
 }

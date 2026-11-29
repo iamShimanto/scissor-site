@@ -47,6 +47,26 @@ body {
   color: #fff;
 }
 
+/* Leaflet pin marker on /contact (ContactMap). These styles used to live
+   in an inline <style> tag inside the map component — that broke
+   production hydration with React error #419 (the only console error on
+   the site, /contact only, pre-existing on the live build). Global CSS is
+   the safe home for them. */
+.scissor-pin {
+  background: transparent;
+  border: 0;
+}
+
+.scissor-pin span {
+  display: block;
+  width: 30px;
+  height: 30px;
+  background: #1f1c19;
+  border: 2px solid #f7f5f0;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+}
+
 /* Marquees (ANIMATION-TIMINGS.md §4): linear left loop. The track holds
    two copies of the items, so -50% is a seamless loop. */
 @keyframes marquee {

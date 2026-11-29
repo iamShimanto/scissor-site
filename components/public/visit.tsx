@@ -21,8 +21,9 @@ import { ScrubHeading } from "./motion/scrub-heading";
 // #1F1C19. A sticky h-screen container holds the two-column header (brow +
 // heading left, intro + button right) and a flat row of 4 step cards. The
 // cards rise into the row one by one as the pin scrolls — each card starts
-// 800px below its resting spot and rises over ~900px of scroll, staggered
-// ~450px apart (card 1 first, card 4 last). The resting state is a FLAT row:
+// 800px below its resting spot and rises over ~750–950px of scroll (see
+// CARD_KEYS for the measured windows), staggered ~400–550px apart
+// (card 1 first, card 4 last), fading in as it rises (opacity 1 − y/800). The resting state is a FLAT row:
 // the "cascade" Sir saw is the mid-animation stagger. The cards track the
 // scroll ~1:1 — direct scroll-linked transforms, no spring (the old soft
 // spring lagged badly during continuous scrolling). A rail runs across the
@@ -32,24 +33,30 @@ import { ScrubHeading } from "./motion/scrub-heading";
 // after "final" ("From first hello to the final / mirror.") exactly like
 // the original at 1920px.
 // Card keyframes below: each card rises linearly 800 → 0 over its window
-// of pin progress (900px of a 2160px pin = 0.417, stagger 450px = 0.208);
-// the last card's window is clamped to the end of the pin.
+// of pin progress, and fades in with it — opacity is exactly 1 − y/800 on
+// the original (measured 29 Nov 2026, pass #4 re-probe: ty 729.6 → op
+// 0.09, ty 418.3 → op 0.48, ty 109.1 → op 0.86). Windows, in pin
+// progress, re-measured on the original 29 Nov 2026 (pin ≈ 2150 px,
+// heading pins at scrollY ≈ 9350, unpins ≈ 11500): card 1 [0, 0.35],
+// card 2 [0.19, 0.63], card 3 [0.43, 0.84], card 4 [0.63, 0.98] —
+// the first card settles noticeably earlier than the old 0.417 window,
+// which is what left the row feeling empty for the first half of the pin.
 const CARD_KEYS: [number[], number[]][] = [
   [
-    [0, 0.417, 1],
+    [0, 0.35, 1],
     [800, 0, 0],
   ],
   [
-    [0, 0.208, 0.625, 1],
+    [0, 0.19, 0.63, 1],
     [800, 800, 0, 0],
   ],
   [
-    [0, 0.417, 0.833, 1],
+    [0, 0.43, 0.84, 1],
     [800, 800, 0, 0],
   ],
   [
-    [0, 0.625, 1],
-    [800, 800, 0],
+    [0, 0.63, 0.98, 1],
+    [800, 800, 0, 0],
   ],
 ];
 const CARD_Y = CARD_KEYS.map(([input, output]) => interpolate(input, output));
@@ -108,10 +115,16 @@ function VisitCard({
     [desktopY, mobileY, isDesktopMV],
     ([dy, my, d]: number[]) => (d ? dy : my),
   );
+  // Desktop fade: the original's cards fade in as they rise, opacity
+  // exactly 1 − y/800 (see CARD_KEYS note). Mobile keeps opacity 1 —
+  // the 48px rise is an entry reveal, not the pin fade.
+  const opacity = useTransform([desktopY, isDesktopMV], ([dy, d]: number[]) =>
+    d ? Math.max(0, Math.min(1, 1 - dy / 800)) : 1,
+  );
 
   return (
     <div ref={wrapperRef} className="w-full md:w-[310px]">
-      <motion.div style={{ y }}>
+      <motion.div style={{ y, opacity }}>
         {step.photo && (
           <div className="relative aspect-[350/280] w-full overflow-hidden rounded-[2px] md:aspect-[286/185] md:w-[286px]">
             <Image

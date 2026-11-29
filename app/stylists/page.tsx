@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { io } from "next/cache";
 import { Nav } from "@/components/public/nav";
+import { HeroPreload } from "@/components/public/hero-preload";
 import { PageHero } from "@/components/public/page-hero";
 import { Stylists } from "@/components/public/stylists";
 import { Reviews } from "@/components/public/reviews";
@@ -22,6 +23,8 @@ export default function StylistsPage() {
   return (
     <>
       <Nav />
+      {/* Hero photo preloads with the static shell (pass #4, first paint) — see hero-preload.tsx. */}
+      <HeroPreload stem="pg-stylists.webp" sizes="100vw" />
       <Suspense fallback={<PageLoading />}>
         <StylistsContent />
       </Suspense>
