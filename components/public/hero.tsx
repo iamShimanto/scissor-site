@@ -16,10 +16,13 @@ import { Marquee } from "./motion/marquee";
 // blur 8px → 0. The H1 is ALL WHITE, 112 px desktop / 54 px mobile —
 // the tan second line was a clone bug, not the original.
 //
-// Layout follows the original (measured 29 Nov 2026, 1920×1080): the
-// hero photo is 1888×1048, inset 16 px from the viewport edges, SQUARE
-// corners (radius 0), cream #F7F5F0 page showing as the frame. Content
-// column x=348, width 1224 (at 1440: x=108). H1 112 px, all white.
+// Layout per Sir's call 29 Nov 17:03: the hero photo is FULL-BLEED —
+// it covers the whole viewport width, no cream frame on the sides.
+// (The original's photo CONTAINER measures 1888×1048, inset 16 px,
+// but its zoomed photo (1.08 → 1.00) covers the full width at every
+// sampled moment, so full-bleed is what the eye sees there — and what
+// Sir asked for, twice.) Square corners (radius 0). Content column
+// x=348, width 1224 (at 1440: x=108). H1 112 px, all white.
 // Mobile is the same photo-background stack (391×866 full-bleed), white
 // 54 px H1 — not a cream panel with a dark H1.
 //
@@ -120,8 +123,8 @@ export function Hero({
       </div>
 
       {/* ——— Desktop ——— */}
-      <div className="hidden p-4 md:block">
-        <div className="relative h-[calc(100vh-32px)] min-h-[940px] overflow-hidden bg-[#2F2A26]">
+      <div className="hidden md:block">
+        <div className="relative h-[100vh] min-h-[940px] overflow-hidden bg-[#2F2A26]">
           <div className="absolute inset-0">
             <Crossfade current={current} zoom />
             <div className="absolute inset-0 bg-[#2F2A26]/45" />
@@ -166,9 +169,9 @@ export function Hero({
           </div>
 
           {/* Photo dots — 3 cream 10×10 SQUARES, bottom-right of the
-              frame (measured live from the original 29 Nov 2026,
+              photo (measured live from the original 29 Nov 2026,
               1920×1080, re-measured for pass #4): 30×30 buttons at
-              x=1820/1836/1852, y=1012, i.e. 22 px from the frame's right
+              x=1820/1836/1852, y=1012, i.e. 22 px from the photo's right
               and bottom edges. The squares are NOT round — the original's
               spans have border-radius 0px (the pass-#3 live check's
               "should be round" was wrong). The real difference is the
@@ -276,7 +279,7 @@ function Crossfade({ current, zoom = false }: { current: number; zoom?: boolean 
             alt={heroPhotos[current].alt}
             fill
             priority={current === 0}
-            sizes="(max-width: 767px) 100vw, 1888px"
+            sizes="100vw"
             className="object-cover"
           />
         </motion.div>

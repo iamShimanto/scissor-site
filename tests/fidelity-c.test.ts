@@ -312,12 +312,20 @@ test("pass4 item 6: first hero image preloads with the static shell (outside Sus
   assert.doesNotMatch(layout, /HeroPreload/);
   assert.match(
     read("app/page.tsx"),
-    /<HeroPreload stem="h1-blowdry\.webp" sizes="\(max-width: 767px\) 100vw, 1888px" \/>/,
+    /<HeroPreload stem="h1-blowdry\.webp" sizes="100vw" \/>/,
   );
   assert.match(read("app/services/page.tsx"), /<HeroPreload stem="pg-services\.webp" sizes="100vw" \/>/);
   assert.match(read("app/stylists/page.tsx"), /<HeroPreload stem="pg-stylists\.webp" sizes="100vw" \/>/);
   assert.match(read("app/contact/page.tsx"), /<HeroPreload stem="pg-contact\.webp" sizes="100vw" \/>/);
   assert.match(read("app/about/page.tsx"), /<HeroPreload stem="ab-hero\.webp" sizes="100vw" \/>/);
+});
+
+test("hero is full-bleed on desktop (Sir 29 Nov 17:03: image covers the width, no side frame)", () => {
+  const hero = read("components/public/hero.tsx");
+  assert.match(hero, /<div className="hidden md:block">/);
+  assert.match(hero, /h-\[100vh\] min-h-\[940px\]/);
+  assert.doesNotMatch(hero, /hidden p-4 md:block/);
+  assert.doesNotMatch(hero, /calc\(100vh-32px\)/);
 });
 
 test("pass4 item 5b: PageHero uses the original's single full-hero gradient (solid dark top scrim)", () => {

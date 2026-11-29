@@ -40,7 +40,7 @@ export default function Home() {
           earlier locally, seconds earlier through the proxy. It lives
           here, not in the root layout, so subpages don't download the
           homepage hero image for nothing. */}
-      <HeroPreload stem="h1-blowdry.webp" sizes="(max-width: 767px) 100vw, 1888px" />
+      <HeroPreload stem="h1-blowdry.webp" sizes="100vw" />
       <Suspense fallback={<PageLoading />}>
         <HomeContent />
       </Suspense>
