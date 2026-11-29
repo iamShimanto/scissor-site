@@ -73,7 +73,7 @@ async function StylistContent({ params }: { params: Promise<{ slug: string }> })
 
         {/* 02 · Profile */}
         <section className="bg-[#F7F5F0]">
-          <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-28">
+          <div className="mx-auto max-w-[1240px] px-5 py-24 md:px-0 md:py-28">
             <Reveal>
               <Eyebrow index="02" label="Profile" />
             </Reveal>
@@ -123,7 +123,7 @@ async function StylistContent({ params }: { params: Promise<{ slug: string }> })
 
         {/* 03 · Recent work */}
         <section className="bg-[#F7F5F0]">
-          <div className="mx-auto max-w-[1440px] px-5 pb-24 md:px-10 md:pb-28">
+          <div className="mx-auto max-w-[1240px] px-5 pb-24 md:px-0 md:pb-28">
             <Reveal>
               <Eyebrow index="03" label="Recent work" />
             </Reveal>
@@ -151,7 +151,7 @@ async function StylistContent({ params }: { params: Promise<{ slug: string }> })
 
         {/* 04 · More stylists */}
         <section className="bg-[#F7F5F0]">
-          <div className="mx-auto max-w-[1440px] px-5 pb-24 md:px-10 md:pb-28">
+          <div className="mx-auto max-w-[1240px] px-5 pb-24 md:px-0 md:pb-28">
             <Reveal>
               <Eyebrow index="04" label="More stylists" />
             </Reveal>

@@ -1,52 +1,37 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { SiteBusiness, SiteData } from "@/lib/site-data";
 import { Eyebrow, Reveal } from "./motion/reveal";
 import { ScrubHeading } from "./motion/scrub-heading";
 
 // FAQ (research §1.10): single-open accordion, Q1 open by default,
-// 0.45 s height + opacity, + turns into a dark – when open. Clicking a
-// question sets ?open-question=qN; clicking the open question closes it
-// and clears the param to ?open-question= (empty). The deep link is also
-// honoured on load.
+// 0.45 s height + opacity, + turns into a dark – when open. Clicking the
+// open question closes it again (can-close-all). "Call the studio" sits
+// just below the heading and intro, BEFORE the questions. The open
+// question is local state only — it is not synced to the URL.
 export function Faq({
   business,
   faqs,
+  eyebrowIndex = "10",
 }: {
   business: SiteBusiness;
   faqs: SiteData["faqs"];
+  // Homepage number; subpages pass their own (e.g. /services passes "05").
+  eyebrowIndex?: string;
 }) {
   const [open, setOpen] = useState<string>(faqs[0].id);
 
-  // ?open-question=qN applies after mount, so the accordion still renders
-  // in the static HTML (useSearchParams would force the whole section
-  // behind a Suspense fallback and out of the prerender). The effect is
-  // intentional: the query string is a client-only read.
-  useEffect(() => {
-    const requested = new URLSearchParams(window.location.search).get("open-question");
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (requested && faqs.some((f) => f.id === requested)) setOpen(requested);
-  }, [faqs]);
-
   const toggle = (faqId: string) => () => {
-    setOpen((current) => {
-      const next = current === faqId ? "" : faqId;
-      const url = new URL(window.location.href);
-      // The original clears the param to an empty value on close, it
-      // does not drop the key.
-      url.searchParams.set("open-question", next);
-      window.history.replaceState(null, "", url);
-      return next;
-    });
+    setOpen((current) => (current === faqId ? "" : faqId));
   };
 
   return (
     <section id="faq" className="bg-[#F7F5F0] scroll-mt-[120px]">
-      <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-28">
+      <div className="mx-auto max-w-[1240px] px-5 py-24 md:px-0 md:py-28">
         <Reveal>
-          <Eyebrow index="10" label="FAQ" />
+          <Eyebrow index={eyebrowIndex} label="FAQ" />
         </Reveal>
         <ScrubHeading
           lines={["Questions,", "tan:answered."]}
@@ -58,7 +43,18 @@ export function Faq({
           </p>
         </Reveal>
 
-        <div className="mt-12 space-y-4">
+        <Reveal delay={0.1}>
+          <div className="mt-8">
+            <a
+              href={`tel:+1${business.phone.replace(/[^0-9]/g, "")}`}
+              className="btn-wipe btn-wipe-dark flex h-[50px] w-fit items-center px-7 text-[15px] font-semibold"
+            >
+              Call the studio →
+            </a>
+          </div>
+        </Reveal>
+
+        <div className="mt-10 space-y-4">
           {faqs.map((faq, i) => {
             const isOpen = open === faq.id;
             return (
@@ -104,17 +100,6 @@ export function Faq({
             );
           })}
         </div>
-
-        <Reveal delay={0.1}>
-          <div className="mt-10">
-            <a
-              href={`tel:+1${business.phone.replace(/[^0-9]/g, "")}`}
-              className="btn-wipe btn-wipe-dark flex h-[50px] w-fit items-center px-7 text-[15px] font-semibold"
-            >
-              Call the studio →
-            </a>
-          </div>
-        </Reveal>
       </div>
     </section>
   );

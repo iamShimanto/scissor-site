@@ -2,7 +2,7 @@
 // Run with: npm test   (node --test, no test framework needed)
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -121,6 +121,43 @@ test("12 · Board count 1+12+15+3 = 31", () => {
   const { designSystem, public: pub, admin, mobile, total } = boardCount;
   assert.equal(designSystem + pub + admin + mobile, 31);
   assert.equal(total, 31);
+});
+
+test("Cuts order is Signature, Skin fade, Long cut, Kids cut", () => {
+  assert.deepEqual(
+    cuts.map((s) => s.name),
+    ["Signature cut", "Skin fade", "Long cut and blow dry", "Kids cut"],
+  );
+});
+
+// Reviews: the featured cycle runs in seed order Sofia → Kwame → Leah
+// → Daniel, starting at Sofia, while the avatar row renders the fixed
+// display order Daniel, Sofia, Kwame, Leah (cycle indices [3, 0, 1, 2]).
+test("reviews cycle Sofia first, avatar row Daniel first", () => {
+  assert.deepEqual(
+    reviews.filter((r) => r.featured).map((r) => r.name),
+    ["Sofia Russo", "Kwame Asante", "Leah Martin", "Daniel Okafor"],
+  );
+  const src = readFileSync(
+    join(fileURLToPath(new URL("..", import.meta.url)), "components", "public", "reviews.tsx"),
+    "utf8",
+  );
+  assert.ok(
+    src.includes("const AVATAR_ORDER = [3, 0, 1, 2]"),
+    "avatar row must render Daniel, Sofia, Kwame, Leah",
+  );
+});
+
+// The accordions keep their open state local — no ?open-service= or
+// ?open-question= sync (removed in fix pass #3).
+test("services + faq accordions do not sync to the URL", () => {
+  const repo = fileURLToPath(new URL("..", import.meta.url));
+  for (const file of ["components/public/services.tsx", "components/public/faq.tsx"]) {
+    const src = readFileSync(join(repo, file), "utf8");
+    for (const banned of ["open-service", "open-question", "replaceState", "URLSearchParams"]) {
+      assert.ok(!src.includes(banned), `${file} must not contain ${banned}`);
+    }
+  }
 });
 
 test("combo vs single price — both kept, never 'fixed'", () => {

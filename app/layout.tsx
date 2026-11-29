@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import { Toaster } from "react-hot-toast";
+import { LenisProvider } from "@/components/public/lenis-provider";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
-
-// General Sans is the original site's typeface (Fontshare, self-hosted woff2).
-// Used by the Visit + Lookbook sections only, via the `font-general` utility.
+// General Sans is the original site's typeface (Fontshare, self-hosted
+// woff2) — and the default sans for the whole site, not just Visit +
+// Lookbook: the original uses it for every heading, button and label.
+// Only 400/500 are self-hosted, so font-semibold/font-bold requests fall
+// back to the closest face (500), which is exactly the original's weight.
 const generalSans = localFont({
   variable: "--font-general-sans",
   display: "swap",
@@ -45,10 +43,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${generalSans.variable} h-full antialiased`}
+      className={`${generalSans.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-[#F7F5F0] font-sans text-[#1C1917]">
-        {children}
+        <LenisProvider>{children}</LenisProvider>
         <Toaster
           position="bottom-center"
           toastOptions={{

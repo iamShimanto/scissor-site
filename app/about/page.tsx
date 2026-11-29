@@ -40,6 +40,7 @@ async function AboutContent() {
     <>
       <main>
         <PageHero
+          pill={{ index: "01", label: "About Scissor" }}
           lines={about.heroTitle}
           intro={about.heroIntro}
           button={{ label: "Book a chair", href: "/contact" }}
@@ -49,7 +50,7 @@ async function AboutContent() {
 
         {/* 02 · Our story */}
         <section className="bg-[#F7F5F0]">
-          <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-28">
+          <div className="mx-auto max-w-[1240px] px-5 py-24 md:px-0 md:py-28">
             <Reveal>
               <Eyebrow index="02" label="Our story" />
             </Reveal>
@@ -87,7 +88,7 @@ async function AboutContent() {
 
         {/* 03 · What we stand for */}
         <section className="bg-[#F7F5F0]">
-          <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-28">
+          <div className="mx-auto max-w-[1240px] px-5 py-24 md:px-0 md:py-28">
             <Reveal>
               <Eyebrow index="03" label="What we stand for" />
             </Reveal>
@@ -118,12 +119,12 @@ async function AboutContent() {
           </div>
         </section>
 
-        {/* 04 · The space (label number not captured on the original —
-            likely 04, with Meet the stylists unnumbered or 05). */}
+        {/* 05 · The space — measured on the original: the space is 05 and
+            Meet the stylists is 04, swapped vs document order. */}
         <section className="bg-[#F7F5F0]">
-          <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-28">
+          <div className="mx-auto max-w-[1240px] px-5 py-24 md:px-0 md:py-28">
             <Reveal>
-              <Eyebrow index="04" label="The space" />
+              <Eyebrow index="05" label="The space" />
             </Reveal>
             <ScrubHeading
               lines={[about.spaceHeading]}
@@ -147,7 +148,7 @@ async function AboutContent() {
                     />
                   </div>
                   <figcaption className="mt-3 text-[15px] font-semibold text-[#1C1917]">
-                    {about.spacePhotos[0].label}
+                    (A) {about.spacePhotos[0].label}
                   </figcaption>
                 </figure>
               </Reveal>
@@ -165,7 +166,7 @@ async function AboutContent() {
                         />
                       </div>
                       <figcaption className="mt-3 text-[15px] font-semibold text-[#1C1917]">
-                        {space.label}
+                        ({["B", "C", "D", "E"][i]}) {space.label}
                       </figcaption>
                     </figure>
                   </Reveal>
@@ -175,7 +176,7 @@ async function AboutContent() {
           </div>
         </section>
 
-        <Stylists stylists={site.stylists} eyebrowIndex="05" />
+        <Stylists stylists={site.stylists} eyebrowIndex="04" />
       </main>
       <Footer business={site.business} />
     </>

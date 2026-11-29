@@ -65,12 +65,20 @@ function servicesOf(store: AdminData, category: string, seed: Service[]): Servic
   const descriptionByName = new Map(
     [...cutsSeed, ...colourSeed, ...groomingSeed, ...careSeed].map((s) => [s.name, s.description]),
   );
-  return rows.map((s) => ({
-    name: s.name,
-    price: s.price,
-    duration: formatDuration(s.durationMinutes),
-    description: descriptionByName.get(s.name),
-  }));
+  // The live store keeps the order its rows were seeded in, which can be
+  // older than the canonical seed order (Cuts is Signature first) — sort
+  // each category by the seed order at read time so the public menu
+  // always shows the canonical order. Services the seed does not know
+  // keep their store order, after the known ones.
+  const seedOrder = new Map(seed.map((s, i) => [s.name, i]));
+  return rows
+    .map((s) => ({
+      name: s.name,
+      price: s.price,
+      duration: formatDuration(s.durationMinutes),
+      description: descriptionByName.get(s.name),
+    }))
+    .sort((a, b) => (seedOrder.get(a.name) ?? seed.length) - (seedOrder.get(b.name) ?? seed.length));
 }
 
 export interface SiteBusiness {
@@ -135,18 +143,28 @@ export function getSiteData(): SiteData {
       }
     : null;
 
-  const reviews: Review[] = store.reviews.map((r) => {
-    const seed = seedByName.get(r.name);
-    return {
-      name: r.name,
-      initial: r.name.charAt(0),
-      short: r.short || seed?.short || r.quote,
-      quote: r.quote || seed?.quote || "",
-      service: r.service || seed?.service || "",
-      featured: r.featured,
-      photo: r.photo ? stemOf(r.photo) : seed?.photo,
-    };
-  });
+  // Reviews keep the seed order, so the featured cycle is always
+  // Sofia → Kwame → Leah → Daniel no matter how the admin reorders the
+  // store rows (the avatar row renders its own fixed display order).
+  const seedReviewOrder = new Map(reviewsSeed.map((r, i) => [r.name, i]));
+  const reviews: Review[] = store.reviews
+    .map((r) => {
+      const seed = seedByName.get(r.name);
+      return {
+        name: r.name,
+        initial: r.name.charAt(0),
+        short: r.short || seed?.short || r.quote,
+        quote: r.quote || seed?.quote || "",
+        service: r.service || seed?.service || "",
+        featured: r.featured,
+        photo: r.photo ? stemOf(r.photo) : seed?.photo,
+      };
+    })
+    .sort(
+      (a, b) =>
+        (seedReviewOrder.get(a.name) ?? reviewsSeed.length) -
+        (seedReviewOrder.get(b.name) ?? reviewsSeed.length),
+    );
 
   // The time + stylist display strings are design copy ("90 min", not
   // "1 hr 30 min"; "Ana, colour director") — they come from the seed case

@@ -9,9 +9,13 @@ import { Eyebrow, Reveal } from "./motion/reveal";
 import { ScrubHeading } from "./motion/scrub-heading";
 
 // About — "The studio" (research §1.02, id #studio: the Studio nav link
-// points here). H2 + the one stat line ("4.9 from 980+ Google reviews" —
-// the ONLY stat on the original) + body + "Book a consultation" (tel:),
-// then the 5-card photo accordion.
+// points here). Two columns: the heading on the left (798 px, ink
+// #302C28 — "One studio, one standard," with a COMMA), and on the right
+// five stars + "4.9 from 980+ Google reviews" at the top with the
+// outlined "Book a consultation" button (tel:) at the bottom. The
+// heading flows and wraps like the original's (40 px), with "beards and
+// balayage." in tan. The body text sits under the header, then the
+// 5-card photo accordion.
 //
 // Accordion (1240×600 row; collapsed 186 px, expanded 447 px — a 2.4:1
 // ratio at our container width): full-bleed cover photos, the image IS
@@ -27,43 +31,67 @@ export function About({
   business,
   aboutText,
   aboutServices,
+  eyebrowIndex = "02",
 }: {
   business: SiteBusiness;
   aboutText: string;
   aboutServices: SiteData["aboutServices"];
+  // Homepage number; subpages pass their own.
+  eyebrowIndex?: string;
 }) {
   const [open, setOpen] = useState(2);
 
   return (
     <section id="studio" className="bg-[#F7F5F0] scroll-mt-[120px]">
-      <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-28">
-        <Reveal>
-          <Eyebrow index="02" label="The studio" />
-        </Reveal>
-        <ScrubHeading
-          lines={[
-            "Fades and finger waves,",
-            "tan:beards and balayage.",
-            "One studio, one standard.",
-            "and every head of hair treated with the same care.",
-          ]}
-          className="mt-6 text-[40px] font-extrabold leading-[1.08] tracking-tight md:text-[56px]"
-        />
+      <div className="mx-auto max-w-[1240px] px-5 py-24 md:px-0 md:py-28">
+        <div className="lg:grid lg:grid-cols-[798px_1fr] lg:gap-20">
+          <div>
+            <Reveal>
+              <Eyebrow index={eyebrowIndex} label="The studio" />
+            </Reveal>
+            <ScrubHeading
+              lines={[
+                "Fades and finger waves, ~beards ~and ~balayage. One studio, one standard, and every head of hair treated with the same care.",
+              ]}
+              flow
+              ink="#302C28"
+              className="mt-6 text-[40px] font-extrabold leading-[1.18] tracking-[-1.2px]"
+            />
+          </div>
+          <div className="mt-8 flex flex-col justify-between gap-6 lg:mt-0">
+            <Reveal delay={0.1}>
+              <p className="flex items-center gap-[2px] text-[#302C28]">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <svg
+                    key={i}
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                  </svg>
+                ))}
+                <span className="ml-2 text-base font-medium text-[#6B635B]">
+                  {business.rating} from {business.reviewCount} Google reviews
+                </span>
+              </p>
+            </Reveal>
+            <Reveal delay={0.2}>
+              <a
+                href={`tel:+1${business.phone.replace(/[^0-9]/g, "")}`}
+                className="flex h-[50px] w-fit items-center rounded-[2px] border border-[#302C28] bg-transparent px-7 text-[15px] font-semibold text-[#302C28] transition-colors hover:bg-[#302C28] hover:text-[#F7F5F0]"
+              >
+                Book a consultation →
+              </a>
+            </Reveal>
+          </div>
+        </div>
         <Reveal delay={0.1}>
           <p className="mt-6 max-w-[560px] text-lg leading-relaxed text-[#78716C]">
             {aboutText}
           </p>
-          <p className="mt-4 text-lg font-semibold text-[#1C1917]">
-            {business.rating} from {business.reviewCount} Google reviews
-          </p>
-        </Reveal>
-        <Reveal delay={0.2}>
-          <a
-            href={`tel:+1${business.phone.replace(/[^0-9]/g, "")}`}
-            className="btn-wipe btn-wipe-dark mt-8 flex h-[50px] w-fit items-center px-7 text-[15px] font-semibold"
-          >
-            Book a consultation →
-          </a>
         </Reveal>
 
         {/* Service accordion */}

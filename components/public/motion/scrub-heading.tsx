@@ -90,7 +90,7 @@ export function ScrubHeading({
       {ranged.map((line, li) => (
         <span key={li} className="block">
           {line.words.map((w, wi) => (
-            <span key={`${li}-${w.text}`}>
+            <span key={`${li}-${wi}`}>
               {flow && wi > 0 ? " " : null}
               <ScrubWord
                 word={w.text}

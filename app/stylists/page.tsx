@@ -8,7 +8,7 @@ import { Reviews } from "@/components/public/reviews";
 import { Booking } from "@/components/public/booking";
 import { Footer } from "@/components/public/footer";
 import { getSiteData } from "@/lib/site-data";
-import { Reveal } from "@/components/public/motion/reveal";
+import { Eyebrow, Reveal } from "@/components/public/motion/reveal";
 
 export const metadata: Metadata = {
   title: "Our Stylists | Scissor Hair Studio Brooklyn",
@@ -37,7 +37,8 @@ async function StylistsContent() {
     <>
       <main>
         <PageHero
-          lines={["Stylists", "The team behind", "every chair."]}
+          pill={{ index: "01", label: "Stylists" }}
+          lines={["The team behind", "every chair."]}
           intro="Barbers and colourists who train together and share one floor. Choose a stylist to see their work and book."
           button={{ label: "Book a chair", href: "/contact" }}
           photoStem="pg-stylists.webp"
@@ -46,9 +47,12 @@ async function StylistsContent() {
 
         {/* 02 · The team */}
         <section className="bg-[#F7F5F0]">
-          <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-28">
+          <div className="mx-auto max-w-[1240px] px-5 py-24 md:px-0 md:py-28">
             <Reveal>
-              <h2 className="text-[40px] font-extrabold leading-[1.08] tracking-tight md:text-[56px]">
+              <Eyebrow index="02" label="The team" />
+            </Reveal>
+            <Reveal delay={0.05}>
+              <h2 className="mt-6 text-[40px] font-extrabold leading-[1.08] tracking-tight md:text-[56px]">
                 Select a stylist to see their profile and recent work.
               </h2>
             </Reveal>
@@ -61,8 +65,9 @@ async function StylistsContent() {
           reviews={site.reviews}
           reviewPills={site.reviewPills}
           defaultIndex={3}
+          eyebrowIndex="03"
         />
-        <Booking business={site.business} />
+        <Booking business={site.business} eyebrowIndex="04" />
       </main>
       <Footer business={site.business} />
     </>

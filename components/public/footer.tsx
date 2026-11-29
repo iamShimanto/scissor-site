@@ -1,37 +1,56 @@
 import Image from "next/image";
 import Link from "next/link";
-import { navLinks, wordmarkImage } from "@/lib/photos";
+import { logoImage, navLinks, wordmarkImage } from "@/lib/photos";
 import type { SiteBusiness } from "@/lib/site-data";
 
-// Footer (research §0, identical on every page): the CTA band first —
-// "Ready for your next cut?" + "Book a chair" → /contact — then the
-// intro line, Explore / Visit / Contact columns, the big wordmark image,
-// and the bottom line with Privacy / Terms. The phone number is the
-// original's own placeholder (718) 555 0147 — kept verbatim, with no QA
-// flag on the public site. The Framer credit line links to framer.com;
-// there is no "Made in Framer" text in the footer copy (that pill is a
-// viewport overlay, not site content).
+// Footer (measured live from the original 29 Nov 2026, 1920px): bg
+// #1F1C19. The CTA band first — "Ready for your" in cream + "next cut?"
+// in tan on the LEFT, a white "Book a chair →" button on the RIGHT, same
+// row — then a hairline, the brand block + Explore / Visit / Contact
+// columns (small sentence-case grey headings), the giant low-contrast
+// SCISSOR wordmark, and one bottom row: © left, Privacy + Terms centre,
+// tagline right. The phone number is the original's own placeholder
+// (718) 555 0147 — kept verbatim. The original spells the hours out
+// ("Tue to Sun"); the store keeps the short form ("Tue–Sun").
 export function Footer({ business }: { business: SiteBusiness }) {
-  return (
-    <footer className="bg-[#2F2A26]">
-      <div className="mx-auto max-w-[1440px] px-5 py-16 md:px-10 md:py-20">
-        <h2 className="text-[36px] font-extrabold leading-tight tracking-tight text-[#F7F5F0] md:text-[56px]">
-          Ready for your next cut?
-        </h2>
-        <Link
-          href="/contact"
-          className="btn-wipe btn-wipe-light mt-7 flex h-[50px] w-fit items-center px-7 text-[15px] font-semibold"
-        >
-          Book a chair →
-        </Link>
-        <p className="mt-8 max-w-[640px] text-lg leading-relaxed text-[#C1B3A6]">
-          A hair studio in Brooklyn. Cuts, colour and grooming for every head of hair.
-        </p>
+  const hoursLong = business.hours.replace("Tue–Sun", "Tue to Sun");
+  // The original breaks the address after "Brooklyn," (street on line 1,
+  // "NY 11249" on line 2) — split on the last comma, don't hardcode it.
+  const comma = business.address.lastIndexOf(",");
+  const street = comma > -1 ? business.address.slice(0, comma) : business.address;
+  const zip = comma > -1 ? business.address.slice(comma + 1).trim() : "";
 
-        <div className="mt-14 grid gap-10 border-t border-white/10 pt-10 md:grid-cols-3">
+  return (
+    <footer className="bg-[#1F1C19]">
+      <div className="mx-auto max-w-[1240px] px-5 py-16 md:px-0 md:py-20">
+        <div className="flex flex-col gap-7 md:flex-row md:items-center md:justify-between">
+          <h2 className="text-[40px] font-medium leading-[1.02] tracking-tight text-[#F7F5F0] md:text-[64px]">
+            Ready for your <span className="text-[#C9A98A]">next cut?</span>
+          </h2>
+          <Link
+            href="/contact"
+            className="btn-wipe btn-wipe-light flex h-[50px] w-fit shrink-0 items-center justify-center px-7 text-[15px] font-semibold"
+          >
+            Book a chair →
+          </Link>
+        </div>
+
+        <div className="mt-14 grid gap-12 border-t border-white/10 pt-12 md:grid-cols-[1.35fr_1fr_1fr_1fr] md:gap-10">
           <div>
-            <p className="text-sm font-bold uppercase tracking-wide text-[#92745B]">Explore</p>
-            <ul className="mt-4 space-y-2.5">
+            <Image
+              src={logoImage.src}
+              alt={logoImage.alt}
+              width={141}
+              height={24}
+              className="h-6 w-auto"
+            />
+            <p className="mt-5 max-w-[300px] text-[15px] leading-relaxed text-[#C1B3A6]">
+              A hair studio in Brooklyn. Cuts, colour and grooming for every head of hair.
+            </p>
+          </div>
+          <div>
+            <p className="text-[13px] font-medium text-[#8A7D72]">Explore</p>
+            <ul className="mt-5 space-y-6">
               {navLinks
                 .filter((link) => link.label !== "Contact")
                 .map((link) => (
@@ -59,34 +78,47 @@ export function Footer({ business }: { business: SiteBusiness }) {
             </ul>
           </div>
           <div>
-            <p className="text-sm font-bold uppercase tracking-wide text-[#92745B]">Visit</p>
-            <p className="mt-4 text-[15px] leading-relaxed text-[#C1B3A6]">
+            <p className="text-[13px] font-medium text-[#8A7D72]">Visit</p>
+            <p className="mt-5 text-[15px] leading-relaxed text-[#C1B3A6]">
               <a href={business.mapsUrl} target="_blank" rel="noreferrer" className="hover:text-white">
-                {business.address}
+                {street},
+                <br />
+                {zip}
               </a>
-              <br />
-              {business.hours}
             </p>
+            <p className="mt-4 text-[15px] leading-relaxed text-[#C1B3A6]">{hoursLong}</p>
           </div>
           <div>
-            <p className="text-sm font-bold uppercase tracking-wide text-[#92745B]">Contact</p>
-            <p className="mt-4 text-[15px] leading-relaxed text-[#C1B3A6]">
-              <a href={`tel:+1${business.phone.replace(/[^0-9]/g, "")}`} className="hover:text-white">
-                {business.phone}
-              </a>
-              <br />
-              <a href={`mailto:${business.email}`} className="hover:text-white">
-                {business.email}
-              </a>
-              <br />
-              <a href={business.instagramUrl} target="_blank" rel="noreferrer" className="hover:text-white">
-                Instagram
-              </a>
-            </p>
+            <p className="text-[13px] font-medium text-[#8A7D72]">Contact</p>
+            <ul className="mt-5 space-y-6">
+              <li>
+                <a
+                  href={`tel:+1${business.phone.replace(/[^0-9]/g, "")}`}
+                  className="text-[15px] text-[#C1B3A6] hover:text-white"
+                >
+                  {business.phone}
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${business.email}`} className="text-[15px] text-[#C1B3A6] hover:text-white">
+                  {business.email}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={business.instagramUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[15px] text-[#C1B3A6] hover:text-white"
+                >
+                  Instagram
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
 
-        <div className="mt-12">
+        <div className="mt-14">
           <Image
             src={wordmarkImage.src}
             alt={wordmarkImage.alt}
@@ -107,14 +139,8 @@ export function Footer({ business }: { business: SiteBusiness }) {
               Terms
             </Link>
           </p>
+          <p>Cuts, colour and grooming in Brooklyn</p>
         </div>
-        <p className="mt-4 text-sm text-[#8A7D72]">Cuts, colour and grooming in Brooklyn</p>
-        <p className="mt-2 text-sm text-[#8A7D72]">
-          <a href="https://www.framer.com" target="_blank" rel="noreferrer" className="hover:text-white">
-            Create a free website with Framer, the website builder loved by startups, designers
-            and agencies.
-          </a>
-        </p>
       </div>
     </footer>
   );

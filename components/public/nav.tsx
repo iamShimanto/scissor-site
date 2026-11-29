@@ -39,7 +39,7 @@ export function Nav() {
         solid || open ? "bg-[#1F1C19]" : "bg-transparent"
       }`}
     >
-      <div className="mx-auto flex h-[90px] max-w-[1440px] items-center justify-between px-5 md:px-10">
+      <div className="mx-auto flex h-[90px] max-w-[1224px] items-center justify-between px-5 md:px-0">
         <Link href="/#hero" aria-label="Scissor — home">
           <Image
             src={logoImage.src}
@@ -64,12 +64,47 @@ export function Nav() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <Link
-            href="/contact"
-            className="btn-wipe btn-wipe-light hidden h-[50px] items-center px-5 text-[15px] font-semibold sm:flex"
-          >
-            Book a chair →
-          </Link>
+          {/* "Book a chair" — text + a SEPARATE arrow icon (measured
+              29 Nov 2026, 1920×1080): button 168×50, padding 16px 24px,
+              10 px gap, arrow 18×18 at x=1530; the arrow is the
+              original's own chevron-and-line glyph (24×24 viewBox).
+              The 1 px tan #92745B line under the button sits 9 px below
+              it, full button width — it lives in this wrapper, not the
+              link, because .btn-wipe's overflow:hidden would clip it. */}
+          <div className="relative hidden sm:block">
+            <Link
+              href="/contact"
+              className="btn-wipe btn-wipe-light flex h-[50px] items-center gap-2.5 px-6 text-[16px] font-semibold"
+            >
+              <span>Book a chair</span>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                className="shrink-0"
+              >
+                <path
+                  d="M 0 0 L 5.5 5.25 L 0 10.5"
+                  transform="translate(13.75 6.75)"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M 14.25 0 L 0 0"
+                  transform="translate(4.75 12)"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Link>
+            <span aria-hidden="true" className="absolute left-0 top-[calc(100%+9px)] h-px w-full bg-[#92745B]" />
+          </div>
           <button
             type="button"
             className="flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-[2px] border border-white/40 md:hidden"

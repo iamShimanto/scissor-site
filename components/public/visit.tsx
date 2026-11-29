@@ -7,7 +7,6 @@ import {
   motion,
   useMotionValue,
   useScroll,
-  useSpring,
   useTransform,
   type MotionValue,
 } from "framer-motion";
@@ -17,40 +16,40 @@ import { photo } from "@/lib/photos";
 import { Eyebrow, Reveal } from "./motion/reveal";
 import { ScrubHeading } from "./motion/scrub-heading";
 
-// Your Visit (measured live from the original 28 Nov 2026, 1440px + 390px):
-// a 2700px section (100vh + 1800px pin) on #1F1C19. A sticky h-screen
-// container holds the two-column header (brow + heading left, intro +
-// button right) and a flat row of 4 step cards. The cards rise into the row
-// one by one as the pin scrolls — each card starts 800px below its resting
-// spot and settles in sequence (card 1 first, card 4 last). The resting
-// state is a FLAT row: the "cascade" Sir saw is the mid-animation stagger.
-// A rail runs across the cards: a tan dot at each card's left edge with a
-// #3B3631 line to the next card. Mobile has no pin — the cards stack with
-// a 48px gap and rise 48px on entry, no rail.
-// Card keyframes below are the SETTLED curve (scroll to a pin position,
-// wait ~3s, read): each card rises linearly 800 → 0 over a 0.2-wide window
-// of pin progress, staggered by 0.2 (card 1: 0–0.2, card 2: 0.2–0.4,
-// card 3: 0.4–0.6, card 4: 0.6–0.8). The original trails the curve on a
-// soft spring while scrolling (a jump to p=0.5 still shows card 3 at y≈524
-// after 600ms, settling to 400 by ~1.5s), so each card springs toward its
-// own keyframed target instead of snapping to it (see VisitCard) — same
-// lag, same settled positions.
+// Your Visit (measured live from the original 28 Nov 2026, 1440px + 390px,
+// re-measured 29 Nov at 1920px): a 3240px section (100vh + 2160px pin) on
+// #1F1C19. A sticky h-screen container holds the two-column header (brow +
+// heading left, intro + button right) and a flat row of 4 step cards. The
+// cards rise into the row one by one as the pin scrolls — each card starts
+// 800px below its resting spot and rises over ~900px of scroll, staggered
+// ~450px apart (card 1 first, card 4 last). The resting state is a FLAT row:
+// the "cascade" Sir saw is the mid-animation stagger. The cards track the
+// scroll ~1:1 — direct scroll-linked transforms, no spring (the old soft
+// spring lagged badly during continuous scrolling). A rail runs across the
+// cards: a tan dot at each card's left edge with a #3B3631 line to the next
+// card. Mobile has no pin — the cards stack with a 48px gap and rise 48px
+// on entry, no rail. The heading sits in a 729px column, so it breaks
+// after "final" ("From first hello to the final / mirror.") exactly like
+// the original at 1920px.
+// Card keyframes below: each card rises linearly 800 → 0 over its window
+// of pin progress (900px of a 2160px pin = 0.417, stagger 450px = 0.208);
+// the last card's window is clamped to the end of the pin.
 const CARD_KEYS: [number[], number[]][] = [
   [
-    [0, 0.2, 1],
+    [0, 0.417, 1],
     [800, 0, 0],
   ],
   [
-    [0, 0.2, 0.4, 1],
+    [0, 0.208, 0.625, 1],
     [800, 800, 0, 0],
   ],
   [
-    [0, 0.4, 0.6, 1],
+    [0, 0.417, 0.833, 1],
     [800, 800, 0, 0],
   ],
   [
-    [0, 0.6, 0.8, 1],
-    [800, 800, 0, 0],
+    [0, 0.625, 1],
+    [800, 800, 0],
   ],
 ];
 const CARD_Y = CARD_KEYS.map(([input, output]) => interpolate(input, output));
@@ -100,15 +99,10 @@ function VisitCard({
     target: wrapperRef,
     offset: ["start 0.95", "start 0.7"],
   });
-  // Desktop: the keyframed target, trailed by its own soft spring (the
-  // original does the same — after a jump to p=0.5 every card has covered
-  // ~69% of its travel at 600ms, settling by ~1.5s). The spring's source is
-  // the pin progress alone, so its initial value is the correct 800 even
-  // before the desktop/media-query state hydrates; springing the combined
-  // target instead would seed it at the mobile 48 and take seconds to
-  // climb out. Mobile: the 48px rise, direct.
-  const desktopTarget = useTransform(pinProgress, (p) => CARD_Y[index](p));
-  const desktopY = useSpring(desktopTarget, { stiffness: 12, damping: 8 });
+  // Desktop: the keyframed target, read straight off the pin progress —
+  // the cards track the scroll ~1:1 like the original. Mobile: the 48px
+  // rise, direct.
+  const desktopY = useTransform(pinProgress, (p) => CARD_Y[index](p));
   const mobileY = useTransform(cardProgress, (cp) => 48 * (1 - cp));
   const y = useTransform(
     [desktopY, mobileY, isDesktopMV],
@@ -153,10 +147,16 @@ function VisitCard({
   );
 }
 
-export function Visit({ visitCards }: { visitCards: SiteData["visitCards"] }) {
+export function Visit({
+  visitCards,
+  eyebrowIndex = "07",
+}: {
+  visitCards: SiteData["visitCards"];
+  eyebrowIndex?: string;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
-  // Pin progress 0..1 over the 1800px pin (section 100vh + 1800px).
-  // The cards spring toward their keyframed targets (see VisitCard).
+  // Pin progress 0..1 over the 2160px pin (section 100vh + 2160px).
+  // The cards read their keyframed targets straight off it (see VisitCard).
   const { scrollYProgress: pinProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],
@@ -173,21 +173,21 @@ export function Visit({ visitCards }: { visitCards: SiteData["visitCards"] }) {
       id="visit"
       ref={sectionRef}
       style={{ scrollMarginTop: -120 }}
-      className="bg-[#1F1C19] font-general md:h-[calc(100vh+1800px)]"
+      className="bg-[#1F1C19] font-general md:h-[calc(100vh+2160px)]"
     >
       <div className="md:sticky md:top-0 md:h-screen">
         <div className="mx-auto max-w-[1240px] px-5 pb-20 pt-2 md:px-0 md:pb-0 md:pt-[127px]">
           <header className="md:flex md:items-end md:gap-14">
             <div className="md:flex-1">
               <Reveal>
-                <Eyebrow index="07" label="Your visit" dark pill />
+                <Eyebrow index={eyebrowIndex} label="Your visit" dark />
               </Reveal>
               <ScrubHeading
                 lines={["From first hello to the ~final ~mirror."]}
                 dark
                 tan="#C9A98A"
                 flow
-                className="mt-[15px] text-[38px] font-medium leading-[1.02] tracking-[-0.04em] text-[#F7F5F0] md:text-[64px]"
+                className="mt-[15px] text-[38px] font-medium leading-[1.02] tracking-[-0.04em] text-[#F7F5F0] md:max-w-[730px] md:text-[64px]"
               />
             </div>
             <div className="mt-[29px] md:mt-0 md:w-[455px] md:shrink-0">

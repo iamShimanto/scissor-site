@@ -44,8 +44,8 @@ export type Service = {
 };
 
 export const cuts: Service[] = [
-  { name: "Skin fade", price: 5650, duration: "40 min", description: "Clipper fade blended by hand, with a sharp line up." },
   { name: "Signature cut", price: 8150, duration: "45 min", description: "Consultation, wash, precision cut and finish." },
+  { name: "Skin fade", price: 5650, duration: "40 min", description: "Clipper fade blended by hand, with a sharp line up." },
   { name: "Long cut and blow dry", price: 10650, duration: "75 min", description: "For hair past the shoulders, shaped and finished with a round brush." },
   { name: "Kids cut", price: 4400, duration: "30 min", description: "Under twelve, any style, patience included." },
 ];

@@ -15,17 +15,19 @@ import { photo } from "@/lib/photos";
 import { Eyebrow, Reveal } from "./motion/reveal";
 import { ScrubHeading } from "./motion/scrub-heading";
 
-// Lookbook (measured live from the original 28 Nov 2026, 1440px + 390px):
-// a 3922px section (100vh + 3022px) on #E5D9CA. The header scrolls
-// normally; below it a fan of 14 square-corner photos is pinned by a
-// sticky strip (top 243px desktop / 368px mobile) while the PAGE scroll
-// turns the wheel — the fan is NOT strip-scroll driven. Each photo is
-// 320×440 (desktop) / 99×138 (mobile); adjacent centres are 295px / 111px
-// apart, so the photos overlap with no gaps. Rotation is 2.4° per step
-// (capped ±14°), scale 1 − 0.11·|offset| (floor 0.5), and the photos drop
-// along an arc (y-curve below). The wheel centre c goes 0 → 13 over the
-// pin; photos wrap around the ring (offset in [−7, 7)) so the fan is
-// endless. z-index falls 10 per step from the centre photo.
+// Lookbook (measured live from the original 28 Nov 2026, 1440px + 390px,
+// re-measured 29 Nov at 1920px): a 4642px section (100vh + 3562px) on
+// #E5D9CA. The header scrolls normally; below it a fan of 14 square-corner
+// photos is pinned by a sticky strip (top 243px desktop / 368px mobile)
+// while the PAGE scroll turns the wheel — the fan is NOT strip-scroll
+// driven. Each photo is 405×555 at 1920px (desktop geometry scales by
+// vw/1920, so 1440px gives ~304×416) / 99×138 (mobile); adjacent centres
+// are 367px / 111px apart at 1920px, so the photos overlap with no gaps.
+// Rotation is 2.4° per step (capped ±14°), scale 1 − 0.11·|offset| (floor
+// 0.49), and the photos drop along an arc (y-curve below). The wheel centre
+// c goes 0 → 13 over the pin; photos wrap around the ring (offset in
+// [−7, 7)) so the fan is endless. z-index falls 10 per step from the
+// centre photo.
 // Wheel keyframes: page-scroll progress (0 at the section top, 1 at the
 // end of the pin) → wheel centre c. y-curves: the bbox-top drop in px for
 // |offset| 0..6 (desktop, then mobile).
@@ -38,7 +40,7 @@ const WHEEL_C = [
   10.45, 11.41, 12.39, 13,
 ];
 const WHEEL = interpolate(WHEEL_P, WHEEL_C);
-const Y_DESK = [0, 53, 128, 224, 342, 369, 368];
+const Y_DESK = [0, 65, 156, 273, 417, 450, 449];
 const Y_MOB = [0, 16, 38, 66, 101, 109, 108];
 
 function yCurve(absO: number, curve: number[]): number {
@@ -50,16 +52,19 @@ function yCurve(absO: number, curve: number[]): number {
 }
 
 function photoGeometry(index: number, c: number, isDesktop: boolean) {
-  const W = isDesktop ? 320 : 99;
-  const H = isDesktop ? 440 : 138;
-  const PITCH = isDesktop ? 295 : 111;
-  const centreX =
-    (typeof window !== "undefined" ? window.innerWidth : 1440) / 2;
+  // Desktop geometry scales with the viewport (base size at 1920px);
+  // mobile is fixed, as measured.
+  const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
+  const s = isDesktop ? vw / 1920 : 1;
+  const W = isDesktop ? 405 * s : 99;
+  const H = isDesktop ? 555 * s : 138;
+  const PITCH = isDesktop ? 367 * s : 111;
+  const centreX = vw / 2;
   let o = index - c;
   while (o < -7) o += 14;
   while (o >= 7) o -= 14;
   const rotate = Math.max(-14, Math.min(14, o * 2.4));
-  const scale = Math.max(0.5, 1 - Math.abs(o) * 0.11);
+  const scale = Math.max(0.49, 1 - Math.abs(o) * 0.11);
   const y = yCurve(Math.abs(o), isDesktop ? Y_DESK : Y_MOB);
   const rad = (Math.abs(rotate) * Math.PI) / 180;
   const bboxW = (W * Math.cos(rad) + H * Math.sin(rad)) * scale;
@@ -129,14 +134,14 @@ function LookPhoto({
 
   return (
     <motion.div
-      className="absolute h-[138px] w-[99px] overflow-hidden md:h-[440px] md:w-[320px]"
+      className="absolute h-[138px] w-[99px] overflow-hidden md:h-[28.90625vw] md:w-[21.09375vw]"
       style={{ left, top, rotate, scale, zIndex, transformOrigin: "50% 50%" }}
     >
       <Image
         src={photo(look.stem)}
         alt={look.label}
         fill
-        sizes="(max-width: 768px) 99px, 320px"
+        sizes="(max-width: 768px) 99px, 405px"
         className="object-cover"
         draggable={false}
       />
@@ -146,7 +151,7 @@ function LookPhoto({
 
 export function Lookbook({ lookbook }: { lookbook: SiteData["lookbook"] }) {
   const sectionRef = useRef<HTMLElement>(null);
-  // Wheel progress 0..1 over the pin (section 100vh + 3022px desktop,
+  // Wheel progress 0..1 over the pin (section 100vh + 3562px desktop,
   // 100vh + 2919px mobile).
   const { scrollYProgress: wheelProgress } = useScroll({
     target: sectionRef,
@@ -162,13 +167,13 @@ export function Lookbook({ lookbook }: { lookbook: SiteData["lookbook"] }) {
       id="lookbook"
       ref={sectionRef}
       style={{ scrollMarginTop: -120 }}
-      className="h-[calc(100vh+2919px)] overflow-x-clip bg-[#E5D9CA] font-general md:h-[calc(100vh+3022px)]"
+      className="h-[calc(100vh+2919px)] overflow-x-clip bg-[#E5D9CA] font-general md:h-[calc(100vh+3562px)]"
     >
       <div className="mx-auto max-w-[1240px] px-5 pt-[104px] md:px-0 md:pt-[152px]">
         <header className="md:flex md:items-end md:gap-14">
           <div className="md:flex-1">
             <Reveal>
-              <Eyebrow index="09" label="Lookbook" pill />
+              <Eyebrow index="09" label="Lookbook" />
             </Reveal>
             <ScrubHeading
               lines={["Fresh from ~the ~chair."]}
@@ -198,7 +203,7 @@ export function Lookbook({ lookbook }: { lookbook: SiteData["lookbook"] }) {
 
       {/* Fan strip — sticky, full-bleed; the wheel turns with the page. */}
       <div
-        className="sticky top-[368px] mt-[357px] h-[138px] md:top-[243px] md:mt-[289px] md:h-[440px]"
+        className="sticky top-[368px] mt-[357px] h-[138px] md:top-[243px] md:mt-[289px] md:h-[28.90625vw]"
         aria-label="Lookbook — scroll to flip through the latest work"
       >
         {lookbook.map((look, i) => (

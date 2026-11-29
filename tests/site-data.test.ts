@@ -61,8 +61,49 @@ test("public prices fall back to the seed when the store has no services", () =>
   try {
     const site = getSiteData();
     assert.equal(site.services.cuts.length, 4);
-    assert.equal(site.services.cuts[0].name, "Skin fade");
-    assert.equal(site.services.cuts[0].price, 5650);
+    assert.equal(site.services.cuts[0].name, "Signature cut");
+    assert.equal(site.services.cuts[0].price, 8150);
+  } finally {
+    cleanup(file);
+  }
+});
+
+test("public menu sorts Cuts by canonical seed order, not store order", () => {
+  const file = scratchStore((store) => {
+    // Whatever order the store holds, the public menu shows the seed
+    // order (Signature first) — reverse the Cuts rows to prove it.
+    const cutsRows = store.services.filter((s) => s.category === "Cuts");
+    store.services = [
+      ...store.services.filter((s) => s.category !== "Cuts"),
+      ...[...cutsRows].reverse(),
+    ];
+  });
+  try {
+    const site = getSiteData();
+    assert.deepEqual(
+      site.services.cuts.map((s) => s.name),
+      ["Signature cut", "Skin fade", "Long cut and blow dry", "Kids cut"],
+    );
+    // ...and the Long cut reads "75 min", not "1 hr 15 min".
+    assert.equal(
+      site.services.cuts.find((s) => s.name === "Long cut and blow dry")?.duration,
+      "75 min",
+    );
+  } finally {
+    cleanup(file);
+  }
+});
+
+test("reviews keep the seed cycle order even when the store reorders them", () => {
+  const file = scratchStore((store) => {
+    store.reviews.reverse();
+  });
+  try {
+    const site = getSiteData();
+    assert.deepEqual(
+      site.reviews.filter((r) => r.featured).map((r) => r.name),
+      ["Sofia Russo", "Kwame Asante", "Leah Martin", "Daniel Okafor"],
+    );
   } finally {
     cleanup(file);
   }

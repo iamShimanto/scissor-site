@@ -41,6 +41,7 @@ async function ServicesContent() {
     <>
       <main>
         <PageHero
+          pill={{ index: "01", label: "Services" }}
           lines={["Every service,", "priced fairly."]}
           intro="One menu for everyone. Prices are set by the service and the time it takes, and your stylist confirms everything at consultation."
           button={{ label: "Book a chair", href: "/contact" }}
@@ -48,11 +49,11 @@ async function ServicesContent() {
           photoAlt="Tools for every service laid out on a light oak counter — scissors, clippers, a razor"
         />
 
-        <Services services={site.services} />
+        <Services services={site.services} eyebrowIndex="02" />
 
         {/* 03 · Add-ons — only on /services. */}
         <section className="bg-[#F7F5F0]">
-          <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-28">
+          <div className="mx-auto max-w-[1240px] px-5 py-24 md:px-0 md:py-28">
             <Reveal>
               <Eyebrow index="03" label="Add-ons" />
             </Reveal>
@@ -89,9 +90,9 @@ async function ServicesContent() {
           </div>
         </section>
 
-        <Visit visitCards={site.visitCards} />
-        <Faq business={site.business} faqs={site.faqs} />
-        <Booking business={site.business} />
+        <Visit visitCards={site.visitCards} eyebrowIndex="04" />
+        <Faq business={site.business} faqs={site.faqs} eyebrowIndex="05" />
+        <Booking business={site.business} eyebrowIndex="06" />
       </main>
       <Footer business={site.business} />
     </>

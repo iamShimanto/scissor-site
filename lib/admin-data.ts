@@ -201,8 +201,9 @@ export function formatDuration(minutes: number): string {
   if (minutes < 60) return `${minutes} min`;
   if (minutes === 60) return "1 hr";
   if (minutes % 60 === 0) return `${minutes / 60} hrs`;
-  const hours = Math.floor(minutes / 60);
-  return `${hours} ${hours === 1 ? "hr" : "hrs"} ${minutes % 60} min`;
+  // The original's menu writes non-exact hours as plain minutes
+  // ("75 min", not "1 hr 15 min").
+  return `${minutes} min`;
 }
 
 /** Inverse of formatDuration — "40 min" → 40, "2 hrs" → 120, "3 hrs 30 min" → 210. */

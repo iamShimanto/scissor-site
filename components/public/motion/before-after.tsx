@@ -82,10 +82,10 @@ export function BeforeAfter({
         draggable={false}
       />
 
-      <span className="absolute left-4 top-4 rounded-full bg-[#2F2A26]/85 px-4 py-1.5 text-sm font-semibold text-white">
+      <span className="absolute left-4 top-4 rounded-[8px] bg-black/75 px-[14px] py-1.5 text-sm font-semibold text-white">
         Before
       </span>
-      <span className="absolute right-4 top-4 rounded-full bg-[#2F2A26]/85 px-4 py-1.5 text-sm font-semibold text-white">
+      <span className="absolute right-4 top-4 rounded-[8px] bg-black/75 px-[14px] py-1.5 text-sm font-semibold text-white">
         After
       </span>
 

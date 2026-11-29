@@ -11,7 +11,7 @@ import { join } from "node:path";
 // type-stripping test runner; Next resolves the same path fine.
 import { addToResource, getAdminData, patchResource, removeFromResource } from "../lib/admin-store.ts";
 // @ts-expect-error TS5097 — same as above.
-import { seedAdminData } from "../lib/admin-data.ts";
+import { formatDuration, seedAdminData } from "../lib/admin-data.ts";
 
 const tmpFile = join(tmpdir(), `scissor-admin-test-${process.pid}.json`);
 
@@ -146,5 +146,20 @@ describe("validation", () => {
       () => addToResource("admins", { name: "X", email: "not-an-email", role: "Manager" }),
       /valid email address/,
     );
+  });
+});
+
+describe("formatDuration", () => {
+  test("non-exact hours render as plain minutes (75 min, not 1 hr 15 min)", () => {
+    assert.equal(formatDuration(75), "75 min");
+    assert.equal(formatDuration(90), "90 min");
+    assert.equal(formatDuration(210), "210 min");
+  });
+
+  test("exact hours keep the hour form", () => {
+    assert.equal(formatDuration(40), "40 min");
+    assert.equal(formatDuration(60), "1 hr");
+    assert.equal(formatDuration(120), "2 hrs");
+    assert.equal(formatDuration(180), "3 hrs");
   });
 });

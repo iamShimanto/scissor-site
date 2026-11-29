@@ -19,16 +19,16 @@
   --color-danger: #dc2626;
   --color-danger-soft: #fee2e2;
   --color-info: #0284c7;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-general-sans), ui-sans-serif, system-ui,
+    sans-serif;
   --font-general: var(--font-general-sans), ui-sans-serif, system-ui,
     sans-serif;
 }
 
 html {
-  scroll-behavior: smooth;
-  /* Sticky nav is ~90px tall (56px on mobile): anchor scrolling must
-     leave room for it, or section headings slide underneath it. The
-     section rule below covers programmatic scrolls to the same targets. */
+  /* No scroll-behavior here — Lenis owns smooth scrolling (see
+     LenisProvider); the CSS rule fights it and makes anchor glides jump.
+     scroll-padding stays so native jumps still clear the nav. */
   scroll-padding-top: 120px;
 }
 

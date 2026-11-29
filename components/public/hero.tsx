@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { heroPhotos, heroRotation, photo } from "@/lib/photos";
 import { taka } from "@/lib/money";
 import type { SiteBusiness, SiteData } from "@/lib/site-data";
@@ -16,15 +16,18 @@ import { Marquee } from "./motion/marquee";
 // blur 8px → 0. The H1 is ALL WHITE, 112 px desktop / 54 px mobile —
 // the tan second line was a clone bug, not the original.
 //
-// Layout follows the original: the hero photo is 1408×868, inset 16 px
-// from the viewport edges, with the pill, H1, subcopy, buttons and the
-// most-booked card over it. Mobile is the same photo-background stack
-// (391×866 full-bleed), white 54 px H1 — not a cream panel with a dark H1.
+// Layout follows the original (measured 29 Nov 2026, 1920×1080): the
+// hero photo is 1888×1048, inset 16 px from the viewport edges, SQUARE
+// corners (radius 0), cream #F7F5F0 page showing as the frame. Content
+// column x=348, width 1224 (at 1440: x=108). H1 112 px, all white.
+// Mobile is the same photo-background stack (391×866 full-bleed), white
+// 54 px H1 — not a cream panel with a dark H1.
 //
-// Service ticker below: the 7 plural items, large serif tan, moving LEFT,
-// ~34.7 px/s — one set ≈1671 px, loop ≈48 s, no hover pause (measured
-// with performance.now(); the track carries wide side padding so one
-// copy lands on 1671 px).
+// Service ticker below: the 7 plural items, General Sans 30 px cream
+// (#F7F5F0) on a tan #92745B strip 85 px tall, "*" separators, moving
+// LEFT, ~34.7 px/s — one set ≈1671 px, loop ≈48 s, no hover pause
+// (measured with performance.now(); the track carries wide side padding
+// so one copy lands on 1671 px).
 const HOLD_MS = 5000;
 
 // "01 Hair studio, Brooklyn" pill — matches the original's chip exactly
@@ -57,10 +60,23 @@ export function Hero({
   const [step, setStep] = useState(0);
   const current = heroRotation[step % heroRotation.length];
 
-  useEffect(() => {
-    const timer = setInterval(() => setStep((s) => s + 1), HOLD_MS);
-    return () => clearInterval(timer);
+  // Rotator timer, restartable: clicking a dot jumps to that photo and
+  // resets the 5 s hold from the click.
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const startRotation = useCallback(() => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => setStep((s) => s + 1), HOLD_MS);
   }, []);
+  useEffect(() => {
+    startRotation();
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [startRotation]);
+  const goToPhoto = (index: number) => {
+    setStep(index);
+    startRotation();
+  };
 
   return (
     <section id="hero" className="bg-[#F7F5F0]">
@@ -105,17 +121,17 @@ export function Hero({
 
       {/* ——— Desktop ——— */}
       <div className="hidden p-4 md:block">
-        <div className="relative min-h-[868px] overflow-hidden rounded-[24px] bg-[#2F2A26]">
+        <div className="relative h-[calc(100vh-32px)] min-h-[940px] overflow-hidden bg-[#2F2A26]">
           <div className="absolute inset-0">
             <Crossfade current={current} zoom />
             <div className="absolute inset-0 bg-[#2F2A26]/45" />
             <div className="absolute inset-x-0 top-0 h-32 bg-[#2F2A26]/50" />
           </div>
 
-          <div className="relative mx-auto max-w-[1240px] px-5 pb-16 pt-[168px]">
+          <div className="relative mx-auto flex h-full max-w-[1224px] flex-col pb-11 pt-[172px]">
             <div className="max-w-[1100px]">
               <StudioPill />
-              <h1 className="mt-6 text-[112px] font-extrabold leading-[1.05] tracking-tight text-[#F7F5F0]">
+              <h1 className="mt-6 text-[112px] font-extrabold leading-none tracking-tight text-[#F7F5F0]">
                 <span className="block">
                   {heroWords.slice(0, 3).map((w, i) => (
                     <HeroWord key={w} word={w} index={i} />
@@ -127,7 +143,7 @@ export function Hero({
                   ))}
                 </span>
               </h1>
-              <p className="mt-6 max-w-[640px] text-lg leading-relaxed text-white">
+              <p className="mt-6 max-w-[460px] text-lg leading-[1.55] text-white">
                 {business.heroSubhead}
               </p>
               <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -148,18 +164,39 @@ export function Hero({
 
             {mostBooked && <MostBookedCard mostBooked={mostBooked} />}
           </div>
+
+          {/* Photo dots — 3 cream 10×10 squares, bottom-right of the
+              frame (measured 29 Nov 2026, 1920×1080): 30×30 buttons at
+              x=1820/1836/1852, y=1012, i.e. 22 px from the frame's right
+              and bottom edges. All three squares are cream on the
+              original, active included; clicking one jumps to that photo
+              and restarts the 5 s hold. */}
+          <div className="absolute bottom-[22px] right-[22px] z-10 flex" role="group" aria-label="Hero photos">
+            {heroRotation.map((photoIndex, i) => (
+              <button
+                key={photoIndex}
+                type="button"
+                aria-label={`Show photo ${i + 1}`}
+                aria-current={step % heroRotation.length === i}
+                onClick={() => goToPhoto(i)}
+                className={`flex h-[30px] w-[30px] items-center justify-center ${i > 0 ? "-ml-[14px]" : ""}`}
+              >
+                <span className="block h-2.5 w-2.5 bg-[#F7F5F0]" />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* Service ticker — the list IS the marquee (no static pills). */}
-      <Marquee duration={48} className="bg-[#2F2A26] py-5">
+      <Marquee duration={48} className="flex h-[85px] items-center bg-[#92745B]">
         {marquee.map((item) => (
           <span
             key={item}
-            className="flex items-center whitespace-nowrap font-serif text-[28px] font-medium text-[#92745B]"
+            className="flex items-center whitespace-nowrap font-general text-[30px] font-medium tracking-[-0.9px] text-[#F7F5F0]"
           >
-            <span className="px-[45px]">{item}</span>
-            <span className="text-[#C1B3A6]">·</span>
+            <span className="px-[32px]">{item}</span>
+            <span>*</span>
           </span>
         ))}
       </Marquee>
@@ -168,10 +205,19 @@ export function Hero({
 }
 
 function MostBookedCard({ mostBooked }: { mostBooked: NonNullable<SiteData["mostBooked"]> }) {
+  // Glass card over the hero photo (measured 29 Nov 2026, 1920×1080):
+  // 380×132 at (348,888), rgba(245,238,230,0.12) fill, 2 px radius,
+  // blur(16px), padding 12px 24px 12px 12px, gap 20px; thumb 96×96 at
+  // (360,906); label sentence case, 13 px/500, #E5D9CA; service name
+  // 26 px/500 General Sans, -0.52 px tracking, 188 px wide so "Skin
+  // fade and beard" wraps to 2 lines ("Skin fade and" / "beard");
+  // price 14 px/400. Stack: label 16 + 7 + name 60 + 4 + price 21 =
+  // 108, exactly the card's inner height. The desktop values are md:
+  // variants — mobile keeps the old card.
   return (
     <Link
       href="/#services"
-      className="mt-16 flex max-w-[560px] items-center gap-4 rounded-[20px] border border-white/25 bg-white/10 p-4 shadow-lg backdrop-blur-md"
+      className="mt-16 flex max-w-[560px] items-center gap-4 rounded-[20px] border border-white/25 bg-white/10 p-4 shadow-lg backdrop-blur-md md:mt-auto md:h-[132px] md:w-[380px] md:max-w-none md:gap-5 md:rounded-[2px] md:border-0 md:bg-[rgba(245,238,230,0.12)] md:p-[12px_24px_12px_12px] md:shadow-none md:backdrop-blur-[16px]"
     >
       <span className="relative h-24 w-24 shrink-0 overflow-hidden rounded-[12px]">
         <Image
@@ -183,17 +229,17 @@ function MostBookedCard({ mostBooked }: { mostBooked: NonNullable<SiteData["most
         />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-xs font-bold uppercase tracking-wide text-white/70">
+        <span className="block text-xs font-bold uppercase tracking-wide text-white/70 md:text-[13px] md:font-medium md:normal-case md:leading-4 md:tracking-normal md:text-[#E5D9CA]">
           Most booked this week
         </span>
-        <span className="mt-1 block text-lg font-semibold leading-snug text-white">
+        <span className="mt-1 block font-general text-lg font-semibold leading-snug text-white md:mt-[7px] md:w-[188px] md:text-[26px] md:font-medium md:leading-[29.9px] md:tracking-[-0.52px]">
           {mostBooked.name}
         </span>
-        <span className="mt-0.5 block text-sm text-white/75">
+        <span className="mt-0.5 block text-sm text-white/75 md:mt-1 md:leading-[21px]">
           {mostBooked.duration}, from {taka(mostBooked.priceFrom)}
         </span>
       </span>
-      <span className="shrink-0 text-2xl text-white" aria-hidden="true">
+      <span className="w-5 shrink-0 text-center text-2xl text-white" aria-hidden="true">
         ↗
       </span>
     </Link>
@@ -212,7 +258,7 @@ function Crossfade({ current, zoom = false }: { current: number; zoom?: boolean 
         transition={{ duration: 2, ease: "easeOut" }}
       >
         <motion.div
-          className="h-full w-full"
+          className="relative h-full w-full"
           initial={zoom ? { scale: 1.08 } : undefined}
           animate={zoom ? { scale: 1 } : undefined}
           transition={{ duration: 5, ease: "linear" }}
@@ -222,7 +268,7 @@ function Crossfade({ current, zoom = false }: { current: number; zoom?: boolean 
             alt={heroPhotos[current].alt}
             fill
             priority={current === 0}
-            sizes="100vw"
+            sizes="(max-width: 767px) 100vw, 1888px"
             className="object-cover"
           />
         </motion.div>
