@@ -57,7 +57,13 @@ export function Stylists({
     <section id="stylists" className="bg-[#F7F5F0] scroll-mt-[120px]">
       <div className="mx-auto max-w-[1240px] px-5 py-24 md:px-0 md:py-[140px]">
         <div className="flex flex-col gap-12 lg:flex-row lg:gap-[80px]">
-          <div className="lg:w-[446px] lg:shrink-0">
+          {/* Left column: STICKY at top 120px — measured live from the original
+          30 Nov 10:31 (position: sticky, top: 120px; it stays pinned while
+          the cards scroll, then releases at the section end), and Sir asked
+          for it the same morning. lg:self-start is required: without it the
+          flex row stretches the column to full height and sticky has no
+          room to travel. lg-only so mobile/tablet stacking is untouched. */}
+      <div className="lg:sticky lg:top-[120px] lg:w-[446px] lg:shrink-0 lg:self-start">
             <Reveal>
               <Eyebrow index={eyebrowIndex} label="Meet the stylists" />
             </Reveal>

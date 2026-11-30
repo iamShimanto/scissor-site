@@ -350,6 +350,14 @@ test("reviews pills strip hides its scrollbar (Sir 30 Nov 10:22: the bar under t
   assert.match(css, /\.no-scrollbar::-webkit-scrollbar \{\s*display: none;/);
 });
 
+test("stylists left column is sticky at top 120px (original measures sticky 120px; Sir 30 Nov 10:20)", () => {
+  const stylists = read("components/public/stylists.tsx");
+  assert.match(
+    stylists,
+    /lg:sticky lg:top-\[120px\] lg:w-\[446px\] lg:shrink-0 lg:self-start/,
+  );
+});
+
 test("pass4 item 5b: PageHero uses the original's single full-hero gradient (solid dark top scrim)", () => {
   const hero = read("components/public/page-hero.tsx");
   assert.match(hero, /linear-gradient\(rgb\(31,28,25\)_0%,rgba\(0,0,0,0\)_26%,rgba\(0,0,0,0\)_34%,rgb\(31,28,25\)_92%\)/);
