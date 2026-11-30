@@ -341,6 +341,15 @@ test("subpage heroes are full-bleed too (Sir 30 Nov 00:22: many pages, not just 
   assert.doesNotMatch(notFound, /rounded-\[24px\]/);
 });
 
+test("reviews pills strip hides its scrollbar (Sir 30 Nov 10:22: the bar under the pills looks bad)", () => {
+  const reviews = read("components/public/reviews.tsx");
+  assert.match(reviews, /no-scrollbar mt-16 flex gap-3 overflow-x-auto/);
+  const css = read("app/globals.css");
+  assert.match(css, /\.no-scrollbar \{/);
+  assert.match(css, /scrollbar-width:\s*none/);
+  assert.match(css, /\.no-scrollbar::-webkit-scrollbar \{\s*display: none;/);
+});
+
 test("pass4 item 5b: PageHero uses the original's single full-hero gradient (solid dark top scrim)", () => {
   const hero = read("components/public/page-hero.tsx");
   assert.match(hero, /linear-gradient\(rgb\(31,28,25\)_0%,rgba\(0,0,0,0\)_26%,rgba\(0,0,0,0\)_34%,rgb\(31,28,25\)_92%\)/);

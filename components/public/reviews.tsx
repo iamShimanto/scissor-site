@@ -181,7 +181,7 @@ export function Reviews({
         </div>
 
         <Reveal delay={0.15}>
-          <div className="mt-16 flex gap-3 overflow-x-auto pb-2">
+          <div className="no-scrollbar mt-16 flex gap-3 overflow-x-auto pb-2">
             {reviewPills.map((pill) => (
               <span
                 key={pill.name}

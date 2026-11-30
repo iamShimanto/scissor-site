@@ -217,3 +217,14 @@ body {
   color: #fff;
   border-color: #111111;
 }
+
+/* Hide the scrollbar but keep scrolling (reviews pills strip, Sir 30 Nov
+   10:22: the native bar under the pills looked bad). The strip stays
+   horizontally scrollable by drag / wheel / keyboard. */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
